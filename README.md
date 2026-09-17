@@ -88,7 +88,7 @@ Segurança de Borda (AWS WAF)
    │───────────────────────────────┼───────────────────────────────│
    │ SUB-REDE PRIVADA APLICAÇÃO (`10.0.2.0/24`)                    │
    │ ┌─────────────────────────────▼───────────────────────────┐   │
-   │ │ Amazon EC2 (t4g.nano - Docker / Flask)                  │   │
+   │ │ Amazon EC2 (t2.nano - Docker / Flask)                  │   │
    │ └─────────────────────────────┬───────────────────────────┘   │
    │                               │                               │
    │───────────────────────────────┼───────────────────────────────│
@@ -172,7 +172,7 @@ Segurança de Borda (AWS WAF)
 
 ## 5. Plano de Escalonamento (Auto Scaling)
 ### Estratégia de Redimensionamento
-* **Fase Inicial / Validação (Scale Up):** Ajuste manual de recursos do EC2 (`t4g.nano` para `t3.micro` / `t3.small`) caso haja gargalos de memória
+* **Fase Inicial / Validação (Scale Up):** Ajuste manual de recursos do EC2 (`t2.nano` para `t3.micro` / `t3.small`) caso haja gargalos de memória
 * **Fase de Produção (Scale Out):**
   * **Configuração:** Limite de 1 a 3 instâncias EC2 rodando em paralelo via Auto Scaling Group.
   * **Métrica de Disparo:** Adicionar 1 nova instância quando o consumo médio de CPU atingir **80%**.
