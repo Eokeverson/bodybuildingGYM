@@ -177,8 +177,8 @@ Segurança de Borda (AWS WAF)
   * **Configuração:** Limite de 1 a 3 instâncias EC2 rodando em paralelo via Auto Scaling Group.
   * **Métrica de Disparo:** Adicionar 1 nova instância quando o consumo médio de CPU atingir **80%**.
   * **Proteção Financeira:** Teto máximo fixado em 3 instâncias para evitar estouro do orçamento planejado.
-  ```
-  ## 6. Estrutura de Banco de Dados (SQLAlchemy)
+  
+## 6. Estrutura de Banco de Dados (SQLAlchemy)
 
 ### Dicionário de Dados
 
