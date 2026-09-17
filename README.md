@@ -61,6 +61,8 @@ O **Sistema de Gestão de Academia (SGA)** é uma solução *cloud-native* desen
    │ │ Amazon RDS for MySQL (db.t2.micro - Single-AZ)           │   │[cite: 1, 4, 5]
    │ └─────────────────────────────────────────────────────────┘   │
    └───────────────────────────────────────────────────────────────┘
+```
+---
 
 ## 4. Segurança e Gestão de Acessos (IAM)
 ### Estrutura de Roles e Policies
@@ -128,7 +130,7 @@ class Reserva(db.Model):
     usuario_id = db.Column(db.Integer, db.ForeignKey('usuarios.id'), nullable=False)
     data_horario = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     status = db.Column(db.Enum('CONFIRMADA', 'CANCELADA'), default='CONFIRMADA', nullable=False)
-
+```
 ---
 
 ## 7. Design de Software (UML Descritivo)
@@ -172,3 +174,4 @@ class Reserva(db.Model):
 * **Terraform:** Toda a infraestrutura na AWS (VPC, Subnets, ALB, WAF, EC2, RDS) é declarada em scripts `.tf`[cite: 4].
 * **Docker:** Multi-stage `Dockerfile` para gerar imagens otimizadas e leves da aplicação Flask[cite: 4].
 * **AWS ECR & GitHub Secrets:** Pipeline no GitHub Actions constrói a imagem, envia para o ECR usando credenciais mantidas em segredo e realiza o deploy no servidor EC2[cite: 4].
+
