@@ -1,4 +1,4 @@
-# 📌 Sistema de Gestão de Academia (SGA) — API & Cloud Architecture
+# Sistema de Gestão de Academia (SGA) — API & Cloud Architecture
 
 ## 1. Visão Geral e Diferenciais do Projeto
 ### Propósito do Projeto
