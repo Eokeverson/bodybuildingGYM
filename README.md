@@ -88,68 +88,132 @@ O **Sistema de Gestão de Academia (SGA)** é uma solução *cloud-native* desen
 ## 6. Estrutura de Banco de Dados (SQLAlchemy)
 
 ### Dicionário de Dados
-#### Tabela: `usuarios`
-| Coluna | Tipo | Constraints | Descrição |
-| :--- | :--- | :--- | :--- |
-| `id` | Integer | PK, AutoIncrement | Identificador único |
-| `nome` | VARCHAR(100) | NOT NULL | Nome completo |
-| `email` | VARCHAR(120) | Unique, NOT NULL, Index | E-mail para login |
-| `senha_hash` | VARCHAR(255) | NOT NULL | Hash da senha com Bcrypt |
-| `tipo` | Enum('ALUNO', 'INSTRUTOR', 'ADMIN') | NOT NULL | Perfil de acesso |
 
-#### Tabela: `reservas`
+#### Tabela: `aluno` (Herda da classe abstrata `Pessoa`)
 | Coluna | Tipo | Constraints | Descrição |
 | :--- | :--- | :--- | :--- |
-| `id` | Integer | PK, AutoIncrement | Identificador da reserva |
-| `usuario_id` | Integer | FK(`usuarios.id`), NOT NULL | Aluno associado |
-| `data_horario` | DATETIME | NOT NULL | Data/hora da vaga |
-| `status` | Enum('CONFIRMADA', 'CANCELADA') | NOT NULL, Default 'CONFIRMADA' | Situação do agendamento |
+| `id` | Integer | Primary Key, Auto Increment | Identificador único do aluno |
+| `nome` | String | Nullable | Nome completo do aluno |
+| `email` | String | Nullable | Endereço de e-mail |
+| `senha` | String | Nullable | Hash da senha de acesso |
+| `telefone` | String | Nullable | Telefone de contato |
+| `is_admin` | Boolean | NOT NULL, Default `False` | Flag de privilégios administrativos |
+| `id_plano` | Integer | Foreign Key (`plano.id`), Nullable | Plano associado ao aluno |
+| `id_instrutor` | Integer | Foreign Key (`instrutor.id`), Nullable | Instrutor vinculado ao aluno |
+
+#### Tabela: `instrutor` (Herda da classe abstrata `Pessoa`)
+| Coluna | Tipo | Constraints | Descrição |
+| :--- | :--- | :--- | :--- |
+| `id` | Integer | Primary Key, Auto Increment | Identificador único do instrutor |
+| `nome` | String | Nullable | Nome do instrutor |
+| `email` | String | Nullable | Endereço de e-mail |
+| `senha` | String | Nullable | Hash da senha de acesso |
+| `telefone` | String | Nullable | Telefone de contato |
+| `is_admin` | Boolean | NOT NULL, Default `False` | Flag de privilégios administrativos |
+
+#### Tabela: `plano`
+| Coluna | Tipo | Constraints | Descrição |
+| :--- | :--- | :--- | :--- |
+| `id` | Integer | Primary Key, Auto Increment | Identificador único do plano |
+| `nome` | String | Nullable | Nome/identificação do plano |
+| `preco` | Integer | Nullable | Preço da mensalidade do plano |
+| `vantagens` | String | Nullable | Lista de vantagens do plano |
+| `desvantagens` | String | Nullable | Limitações ou restrições do plano |
+
+#### Tabela: `agenda`
+| Coluna | Tipo | Constraints | Descrição |
+| :--- | :--- | :--- | :--- |
+| `id` | Integer | Primary Key, Auto Increment | Identificador do agendamento |
+| `id_aluno` | Integer | Foreign Key (`aluno.id`), Unique, NOT NULL | Aluno vinculado (Relação 1:1) |
+| `id_instrutor` | Integer | Foreign Key (`instrutor.id`), NOT NULL | Instrutor responsável |
+| `slot` | Integer | NOT NULL | Número do slot do horário (1 a 6) |
+| `data_contratacao` | DateTime | Default `datetime.utcnow` | Data/hora em que a reserva foi criada |
+| *_table_args_* | UniqueConstraint | `_instrutor_slot_uc` (`id_instrutor`, `slot`) | Impede que um instrutor tenha o mesmo slot duplicado |
+
+---
 
 ### Mapeamento ORM (SQLAlchemy)
+
 ```python
-from flask_sqlalchemy import SQLAlchemy
+from academia import db
+from flask_login import UserMixin
 from datetime import datetime
 
-db = SQLAlchemy()
-
-class Usuario(db.Model):
-    __tablename__ = 'usuarios'
+class Pessoa(db.Model, UserMixin):
+    __abstract__ = True
     
     id = db.Column(db.Integer, primary_key=True)
-    nome = db.Column(db.String(100), nullable=False)
-    email = db.Column(db.String(120), unique=True, nullable=False, index=True)
-    senha_hash = db.Column(db.String(255), nullable=False)
-    tipo = db.Column(db.Enum('ALUNO', 'INSTRUTOR', 'ADMIN'), nullable=False)
-    
-    reservas = db.relationship('Reserva', backref='usuario', lazy=True)
+    nome = db.Column(db.String, nullable=True)
+    email = db.Column(db.String, nullable=True)
+    senha = db.Column(db.String, nullable=True)
+    telefone = db.Column(db.String, nullable=True)
+    is_admin = db.Column(db.Boolean, default=False, nullable=False)
 
-class Reserva(db.Model):
-    __tablename__ = 'reservas'
+class Aluno(Pessoa):
+    __tablename__ = 'aluno'
+    
+    id_plano = db.Column(db.Integer, db.ForeignKey('plano.id'), nullable=True)
+    id_instrutor = db.Column(db.Integer, db.ForeignKey('instrutor.id'), nullable=True)
+    
+    agendamento = db.relationship('Agenda', backref='aluno', uselist=False, lazy=True)
+
+class Instrutor(Pessoa):
+    __tablename__ = 'instrutor'
+    
+    agendamentos = db.relationship('Agenda', backref='instrutor', lazy=True)
+
+class Plano(db.Model):
+    __tablename__ = 'plano'
     
     id = db.Column(db.Integer, primary_key=True)
-    usuario_id = db.Column(db.Integer, db.ForeignKey('usuarios.id'), nullable=False)
-    data_horario = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
-    status = db.Column(db.Enum('CONFIRMADA', 'CANCELADA'), default='CONFIRMADA', nullable=False)
-```
+    nome = db.Column(db.String, nullable=True)
+    preco = db.Column(db.Integer, nullable=True)
+    vantagens = db.Column(db.String, nullable=True)
+    desvantagens = db.Column(db.String, nullable=True)
+
+class Agenda(db.Model):
+    __tablename__ = 'agenda'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    id_aluno = db.Column(db.Integer, db.ForeignKey('aluno.id'), unique=True, nullable=False)
+    id_instrutor = db.Column(db.Integer, db.ForeignKey('instrutor.id'), nullable=False)
+    slot = db.Column(db.Integer, nullable=False)
+    data_contratacao = db.Column(db.DateTime, default=datetime.utcnow)
+
+    __table_args__ = (
+        db.UniqueConstraint('id_instrutor', 'slot', name='_instrutor_slot_uc'),
+    )
+``
 ---
 
 ## 7. Design de Software (UML Descritivo)
 
-### Diagrama de Classes
-* **`Usuario`**:
-  * *Atributos:* `id: int`, `nome: str`, `email: str`, `senha_hash: str`, `tipo: Enum`.
-  * *Métodos:* `autenticar(senha) -> bool`, `gerar_jwt() -> str`.
-* **`Reserva`**:
-  * *Atributos:* `id: int`, `usuario_id: int`, `data_horario: datetime`, `status: Enum`.
-  * *Métodos:* `cancelar() -> void`.
+### Visão Geral da Arquitetura do Servidor (Amazon EC2)
+* **Ambiente de Hospedagem:** A aplicação executa dentro de uma instância **Amazon EC2 (`t3.micro` / `t2.micro`)**[cite: 1, 2].
+* **Isolamento via Docker:** A API em **Python / Flask** é empacotada em um contêiner **Docker**[cite: 2].
+* **Camada Interna de Aplicação:**
+  * **WTForms:** Gerencia a segurança interna e a validação de formulários de entrada (proteção nativa e gratuita contra ataques CSRF)[cite: 2].
+  * **SQLAlchemy:** Atua como ORM para mapear objetos Python e executar *ORM Queries* de forma parametrizada[cite: 2].
+* **Conectividade:** A API dentro do contêiner realiza chamadas para o **Amazon RDS (MySQL)** configurado em Zona Única (*Single-AZ* com 20 GB SSD `gp2`)[cite: 1, 2].
 
-### Diagrama de Sequência: Autenticação
-1. `Cliente` ──> `POST /api/v1/auth/login` ──> `AuthController`
-2. `AuthController` consulta o usuário no `RDS MySQL` via SQLAlchemy.
-3. `RDS MySQL` retorna o hash registrado.
-4. `AuthController` valida a senha com `Bcrypt`.
-5. `AuthController` gera o token **JWT** e responde `200 OK` para o `Cliente`[cite: 4].
+---
 
+### Diagramas de Sequência e Fluxo de Requisições
+
+#### Fluxo 1: Inspeção de Tráfego e Bloqueio na Borda (AWS WAF)
+1. `User` envia uma requisição HTTP/HTTPS pela `Internet` em direção ao sistema.
+2. A requisição atinge a borda no **Amazon WAF**[cite: 2].
+3. **Avaliação das Regras do WAF:**
+   * **Se for tráfego malicioso (SQLi / DDoS):** O WAF bloqueia o acesso imediatamente (`WAF Block SQLi / DDoS`)[cite: 2].
+   * **Se for tráfego limpo (`Clean Traffic`):** A requisição é liberada para prosseguir na rede[cite: 2].
+
+#### Fluxo 2: Processamento e Roteamento de Requisição Válida
+1. O tráfego limpo liberado pelo WAF é entregue ao **Application Load Balancer (ALB)**[cite: 2].
+2. O **ALB** roteia a conexão para a instância **Amazon EC2**[cite: 2].
+3. Dentro do **EC2**, o contêiner **Docker** recebe o tráfego e repassa para a **Python / Flask API**[cite: 2].
+4. O **WTForms** valida os campos da requisição e garante a proteção CSRF[cite: 2].
+5. O **SQLAlchemy ORM** monta e executa as consultas SQL[cite: 2].
+6. A chamada é finalizada com a leitura/escrita no banco de dados **Amazon RDS for MySQL** em sub-rede privada[cite: 2].
 ---
 
 ## 8. Design e Documentação da API REST
