@@ -65,7 +65,7 @@ Segurança de Borda (AWS WAF)
 * **AWS VPC:** Rede privada virtual dividida em 3 camadas de sub-redes.
 * **Amazon EC2:** Servidor de aplicação rodando a instância `t2.micro` (Linux, Graviton2).
 * **Amazon RDS for MySQL:** Banco de dados relacional gerenciado rodando em instância `db.t2.micro` (Single-AZ) com 20 GB de armazenamento SSD `gp2`.
-* **Application Load Balancer (ALB):** Balanceador de carga na porta de entrada da rede para distribuição de tráfego de camada 7[cite: 1, 3, 5].
+* **Application Load Balancer (ALB):** Balanceador de carga na porta de entrada da rede para distribuição de tráfego de camada 7.
 * **AWS WAF (Web Application Firewall):** Firewall de borda anexado ao ALB.
 
 ### Topologia de Rede (VPC)
@@ -152,7 +152,7 @@ Segurança de Borda (AWS WAF)
 * **Implantação:** **Single-AZ** (Zona Única de Disponibilidade) para redução de custos no ambiente de validação.
 
 ### Segurança de Borda (AWS WAF)
-* Anexado diretamente ao ALB[cite: 1, 4, 5].
+* Anexado diretamente ao ALB
 * Configurado com 1 Web ACL e **2 regras personalizadas**:
   1. Bloqueio de injeção de código (*SQL Injection*):
   2. Mitigação de sobrecarga de rede (*DDoS*).
@@ -308,15 +308,15 @@ class Agenda(db.Model):
 ---
 ## 8. Detalhamento de Custos (AWS Pricing Calculator)
 
-A tabela abaixo reproduz **exatamente** a estimativa detalhada exportada da **Calculadora de Preços da AWS** para a região `US East (N. Virginia)`[cite: 1, 5]:
+A tabela abaixo reproduz **exatamente** a estimativa detalhada exportada da **Calculadora de Preços da AWS** para a região `US East (N. Virginia)`:
 
 | Serviço AWS | Grupo / Região | Descrição da Configuração no Calculator | Custo Inicial | Custo Mensal (USD) |
 | :--- | :--- | :--- | :--- | :--- |
-| **Amazon RDS for MySQL** | US East (N. Virginia) | `db.t2.micro`, 20 GB SSD (`gp2`), 1 Nó, Single-AZ, Modelo OnDemand (100% Utilized / 730h)[cite: 1, 5] | $0,00 USD | **$54,86 USD** |
-| **Elastic Load Balancing (ALB)** | US East (N. Virginia) | 1 Application Load Balancer[cite: 1, 5] | $0,00 USD[cite: 1, 5] | **$16,66 USD**[cite: 1, 5] |
-| **AWS Web Application Firewall (WAF)** | US East (N. Virginia) | 1 Web ACL, 2 regras personalizadas por ACL (sem grupos gerenciados extras)[cite: 1, 5] | $0,00 USD| **$7,60 USD** |
-| **Amazon EC2** | US East (N. Virginia) | Linux, Instância `t4g.nano` (Consistent, 1 instância), Compute Savings Plans 3yr No Upfront, DT Entrada/Saída: 0 TB | $0,00 USD| **$1,53 USD** |
-| **TOTAL GERAL** | **US East (N. Virginia)** | **Resumo da Estimativa (Modelo Sob Demanda / Pay-as-you-go)** | **$0,00 USD**[cite: 1, 5] | **$80,65 USD / mês** |
+| **Amazon RDS for MySQL** | US East (N. Virginia) | `db.t2.micro`, 20 GB SSD (`gp2`), 1 Nó, Single-AZ, Modelo OnDemand (100% Utilized / 730h) | $0,00 USD | **$54,86 USD** |
+| **Elastic Load Balancing (ALB)** | US East (N. Virginia) | 1 Application Load Balancer | $0,00 USD| **$16,66 USD** |
+| **AWS Web Application Firewall (WAF)** | US East (N. Virginia) | 1 Web ACL, 2 regras personalizadas por ACL (sem grupos gerenciados extras) | $0,00 USD| **$7,60 USD** |
+| **Amazon EC2** | US East (N. Virginia) | Linux, Instância `t2.nano` (Consistent, 1 instância), Compute Savings Plans 3yr No Upfront, DT Entrada/Saída: 0 TB | $0,00 USD| **$1,53 USD** |
+| **TOTAL GERAL** | **US East (N. Virginia)** | **Resumo da Estimativa (Modelo Sob Demanda / Pay-as-you-go)** | **$0,00 USD** | **$80,65 USD / mês** |
 
 ### Resumo Financeiro da Infraestrutura
 * **Custo Inicial Total (Upfront):** $0,00 USD
