@@ -1,4 +1,4 @@
-# README - MyRebanho
+# README - bodybuildingGYM
 
 ## Identificação do Projeto
 Este documento apresenta o Relatório de Planejamento Técnico e Arquitetural do projeto MyRebanho, desenvolvido como exemplo para a turma de computação em nuvem da Unifan no semestre 2026.2. O trabalho conta com a participação do aluno Dhon Everton Nobre Moreira e demais membros da equipe.
