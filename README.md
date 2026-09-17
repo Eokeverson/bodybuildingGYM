@@ -240,3 +240,21 @@ class Agenda(db.Model):
 * **Docker:** Multi-stage `Dockerfile` para gerar imagens otimizadas e leves da aplicação Flask[cite: 4].
 * **AWS ECR & GitHub Secrets:** Pipeline no GitHub Actions constrói a imagem, envia para o ECR usando credenciais mantidas em segredo e realiza o deploy no servidor EC2[cite: 4].
 
+---
+
+## 11. Detalhamento de Custos (AWS Pricing Calculator)
+
+A tabela abaixo reproduz **exatamente** a estimativa detalhada exportada da **Calculadora de Preços da AWS** para a região `US East (N. Virginia)`[cite: 1, 5]:
+
+| Serviço AWS | Grupo / Região | Descrição da Configuração no Calculator | Custo Inicial | Custo Mensal (USD) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Amazon RDS for MySQL** | US East (N. Virginia) | `db.t2.micro`, 20 GB SSD (`gp2`), 1 Nó, Single-AZ, Modelo OnDemand (100% Utilized / 730h)[cite: 1, 5] | $0,00 USD[cite: 1, 5] | **$54,86 USD**[cite: 1, 5] |
+| **Elastic Load Balancing (ALB)** | US East (N. Virginia) | 1 Application Load Balancer[cite: 1, 5] | $0,00 USD[cite: 1, 5] | **$16,66 USD**[cite: 1, 5] |
+| **AWS Web Application Firewall (WAF)** | US East (N. Virginia) | 1 Web ACL, 2 regras personalizadas por ACL (sem grupos gerenciados extras)[cite: 1, 5] | $0,00 USD[cite: 1, 5] | **$7,60 USD**[cite: 1, 5] |
+| **Amazon EC2** | US East (N. Virginia) | Linux, Instância `t4g.nano` (Consistent, 1 instância), Compute Savings Plans 3yr No Upfront, DT Entrada/Saída: 0 TB[cite: 1, 5] | $0,00 USD[cite: 1, 5] | **$1,53 USD**[cite: 1, 5] |
+| **TOTAL GERAL** | **US East (N. Virginia)** | **Resumo da Estimativa (Modelo Sob Demanda / Pay-as-you-go)**[cite: 1, 5] | **$0,00 USD**[cite: 1, 5] | **$80,65 USD / mês**[cite: 1, 5] |
+
+### Resumo Financeiro da Infraestrutura
+* **Custo Inicial Total (Upfront):** $0,00 USD[cite: 1, 5]
+* **Custo Mensal Estimado:** $80,65 USD[cite: 1, 5]
+* **Custo Anual Estimado (12 Meses):** $967,80 USD[cite: 1, 5]
