@@ -274,4 +274,52 @@ class Agenda(db.Model):
     __table_args__ = (
         db.UniqueConstraint('id_instrutor', 'slot', name='_instrutor_slot_uc'),
     )
-```
+
+## 7. Design de Software (UML Descritivo)
+
+### Visão Geral da Arquitetura do Servidor (Amazon EC2)
+* **Ambiente de Hospedagem:** A aplicação executa dentro de uma instância **Amazon EC2 (`t3.micro` / `t2.micro`)**
+* **Isolamento via Docker:** A API em **Python / Flask** é empacotada em um contêiner **Docker**
+* **Camada Interna de Aplicação:**
+  * **WTForms:** Gerencia a segurança interna e a validação de formulários de entrada (proteção nativa e gratuita contra ataques CSRF)[cite: 2].
+  * **SQLAlchemy:** Atua como ORM para mapear objetos Python e executar *ORM Queries* de forma parametrizada[cite: 2].
+* **Conectividade:** A API dentro do contêiner realiza chamadas para o **Amazon RDS (MySQL)** configurado em Zona Única (*Single-AZ* com 20 GB SSD `gp2`)
+
+---
+
+
+### Diagramas de Sequência e Fluxo de Requisições
+
+#### Fluxo 1: Inspeção de Tráfego e Bloqueio na Borda (AWS WAF)
+1. `User` envia uma requisição HTTP/HTTPS pela `Internet` em direção ao sistema.
+2. A requisição atinge a borda no **Amazon WAF**
+3. **Avaliação das Regras do WAF:**
+   * **Se for tráfego malicioso (SQLi / DDoS):** O WAF bloqueia o acesso imediatamente (`WAF Block SQLi / DDoS`).
+   * **Se for tráfego limpo (`Clean Traffic`):** A requisição é liberada para prosseguir na rede[cite: 2].
+
+#### Fluxo 2: Processamento e Roteamento de Requisição Válida
+1. O tráfego limpo liberado pelo WAF é entregue ao **Application Load Balancer (ALB)**.
+2. O **ALB** roteia a conexão para a instância **Amazon EC2**[cite: 2].
+3. Dentro do **EC2**, o contêiner **Docker** recebe o tráfego e repassa para a **Python / Flask API**.
+4. O **WTForms** valida os campos da requisição e garante a proteção CSRF[cite: 2].
+5. O **SQLAlchemy ORM** monta e executa as consultas SQL[cite: 2].
+6. A chamada é finalizada com a leitura/escrita no banco de dados **Amazon RDS for MySQL** em sub-rede privada.
+
+---
+## 8. Detalhamento de Custos (AWS Pricing Calculator)
+
+A tabela abaixo reproduz **exatamente** a estimativa detalhada exportada da **Calculadora de Preços da AWS** para a região `US East (N. Virginia)`[cite: 1, 5]:
+
+| Serviço AWS | Grupo / Região | Descrição da Configuração no Calculator | Custo Inicial | Custo Mensal (USD) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Amazon RDS for MySQL** | US East (N. Virginia) | `db.t2.micro`, 20 GB SSD (`gp2`), 1 Nó, Single-AZ, Modelo OnDemand (100% Utilized / 730h)[cite: 1, 5] | $0,00 USD | **$54,86 USD** |
+| **Elastic Load Balancing (ALB)** | US East (N. Virginia) | 1 Application Load Balancer[cite: 1, 5] | $0,00 USD[cite: 1, 5] | **$16,66 USD**[cite: 1, 5] |
+| **AWS Web Application Firewall (WAF)** | US East (N. Virginia) | 1 Web ACL, 2 regras personalizadas por ACL (sem grupos gerenciados extras)[cite: 1, 5] | $0,00 USD| **$7,60 USD** |
+| **Amazon EC2** | US East (N. Virginia) | Linux, Instância `t4g.nano` (Consistent, 1 instância), Compute Savings Plans 3yr No Upfront, DT Entrada/Saída: 0 TB | $0,00 USD| **$1,53 USD** |
+| **TOTAL GERAL** | **US East (N. Virginia)** | **Resumo da Estimativa (Modelo Sob Demanda / Pay-as-you-go)** | **$0,00 USD**[cite: 1, 5] | **$80,65 USD / mês** |
+
+### Resumo Financeiro da Infraestrutura
+* **Custo Inicial Total (Upfront):** $0,00 USD
+* **Custo Mensal Estimado:** $80,65 USD
+* **Custo Anual Estimado (12 Meses):** $967,80 USD
+``
