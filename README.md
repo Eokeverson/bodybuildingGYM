@@ -6,7 +6,7 @@ O **Sistema de Gestão de Academia (SGA)** é uma solução *cloud-native* desen
 
 ### Diferenciais Competitivos e Técnicos
 * **Arquitetura Desacoplada:** Backend construído em **Python / Flask** empacotado em contêineres **Docker**, garantindo portabilidade entre desenvolvimento local e produção.
-* **Segurança em Camadas (*Defense in Depth*):** Proteção perimetral na borda (**AWS WAF**), no Load Balancer (**ALB**)[cite: 1, 4, 5] e na aplicação (**WTForms** para CSRF e **Bcrypt** para hashing de senhas)[cite: 2, 4].
+* **Segurança em Camadas (*Defense in Depth*):** Proteção perimetral na borda (**AWS WAF**), no Load Balancer (**ALB**) e na aplicação (**WTForms** para CSRF e **Bcrypt** para hashing de senhas)[cite: 2, 4].
 * **Previsibilidade Financeira:** Infraestrutura projetada sob medida para cobrir os requisitos operacionais com custo fixado em **$80,65 USD/mês**.
 
 ---
