@@ -183,7 +183,7 @@ class Agenda(db.Model):
     __table_args__ = (
         db.UniqueConstraint('id_instrutor', 'slot', name='_instrutor_slot_uc'),
     )
-``
+```
 ---
 
 ## 7. Design de Software (UML Descritivo)
@@ -214,8 +214,9 @@ class Agenda(db.Model):
 4. O **WTForms** valida os campos da requisição e garante a proteção CSRF[cite: 2].
 5. O **SQLAlchemy ORM** monta e executa as consultas SQL[cite: 2].
 6. A chamada é finalizada com a leitura/escrita no banco de dados **Amazon RDS for MySQL** em sub-rede privada[cite: 2].
+```
 ---
-
+```
 ## 8. Design e Documentação da API REST
 * **Versionamento:** Prefixo `/api/v1/` em todas as rotas[cite: 4].
 * **Rotas Principais:**
