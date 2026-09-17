@@ -223,7 +223,7 @@ Segurança de Borda (AWS WAF)
 | `data_contratacao` | DateTime | Default `datetime.utcnow` | Data/hora em que a reserva foi criada |
 | *_table_args_* | UniqueConstraint | `_instrutor_slot_uc` (`id_instrutor`, `slot`) | Impede que um instrutor tenha o mesmo slot duplicado |
 
-``### Mapeamento ORM (SQLAlchemy)
+### Mapeamento ORM (SQLAlchemy)
 
   python
 from academia import db
