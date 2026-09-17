@@ -2,10 +2,10 @@
 
 ## 1. Visão Geral e Diferenciais do Projeto
 ### Propósito do Projeto
-O **Sistema de Gestão de Academia (SGA)** é uma solução *cloud-native* desenvolvida para gerenciar alunos, matrículas, treinos e agendamentos de vagas em horários de pico[cite: 3, 4]. O projeto resolve gargalos operacionais e otimiza a ocupação do espaço através de uma infraestrutura desacoplada, resiliente e segura hospedada na AWS.
+O **Sistema de Gestão de Academia (SGA)** é uma solução *cloud-native* desenvolvida para gerenciar alunos, matrículas, treinos e agendamentos de vagas em horários de pico. O projeto resolve gargalos operacionais e otimiza a ocupação do espaço através de uma infraestrutura desacoplada, resiliente e segura hospedada na AWS.
 
 ### Diferenciais Competitivos e Técnicos
-* **Arquitetura Desacoplada:** Backend construído em **Python / Flask** empacotado em contêineres **Docker**, garantindo portabilidade entre desenvolvimento local e produção[cite: 1, 2, 4].
+* **Arquitetura Desacoplada:** Backend construído em **Python / Flask** empacotado em contêineres **Docker**, garantindo portabilidade entre desenvolvimento local e produção.
 * **Segurança em Camadas (*Defense in Depth*):** Proteção perimetral na borda (**AWS WAF**), no Load Balancer (**ALB**)[cite: 1, 4, 5] e na aplicação (**WTForms** para CSRF e **Bcrypt** para hashing de senhas)[cite: 2, 4].
 * **Previsibilidade Financeira:** Infraestrutura projetada sob medida para cobrir os requisitos operacionais com custo fixado em **$80,65 USD/mês**.
 
@@ -28,33 +28,33 @@ O **Sistema de Gestão de Academia (SGA)** é uma solução *cloud-native* desen
 
     sg-ec2 (Aplicação Flask):
 
-        Inbound: Porta 5000 permitida exclusivamente de sg-alb[cite: 2, 4].
+        Inbound: Porta 5000 permitida exclusivamente de sg-alb
 
         Outbound: Porta 3306 liberada para sg-rds.
 
     sg-rds (MySQL):
 
-        Inbound: Porta 3306 (MySQL) permitida exclusivamente de sg-ec2[cite: 2, 4].
+        Inbound: Porta 3306 (MySQL) permitida exclusivamente de sg-ec2
 
-        Outbound: Nenhum (totalmente isolado da internet)[cite: 2, 4].
+        Outbound: Nenhum (totalmente isolado da internet)
 
 Banco de Dados (Amazon RDS)
 
-    Instância: db.t2.micro rodando MySQL 8.0 em modelo On-Demand (100% de utilização / 730 horas mensais)[cite: 1, 3, 5].
+    Instância: db.t2.micro rodando MySQL 8.0 em modelo On-Demand (100% de utilização / 730 horas mensais)
 
-    Armazenamento: 20 GB SSD de uso geral (gp2)[cite: 1, 3, 5].
+    Armazenamento: 20 GB SSD de uso geral (gp2)
 
-    Implantação: Single-AZ (Zona Única de Disponibilidade) para redução de custos no ambiente de validação[cite: 1, 3, 5].
+    Implantação: Single-AZ (Zona Única de Disponibilidade) para redução de custos no ambiente de validação.
 
 Segurança de Borda (AWS WAF)
 
-    Anexado diretamente ao ALB[cite: 1, 4, 5].
+    Anexado diretamente ao ALB.
 
-    Configurado com 1 Web ACL e 2 regras personalizadas[cite: 1, 4, 5]:
+    Configurado com 1 Web ACL e 2 regras personalizadas:
 
-        Bloqueio de injeção de código (SQL Injection)[cite: 1, 4, 5].
+        Bloqueio de injeção de código (SQL Injection)
 
-        Mitigação de sobrecarga de rede (DDoS)[cite: 1, 4, 5].ção padronizada e uso rigoroso de códigos HTTP (`200 OK`, `201 Created`, `400 Bad Request`, `401 Unauthorized`, `404 Not Found`).
+        Mitigação de sobrecarga de rede (DDoS) padronizada e uso rigoroso de códigos HTTP (`200 OK`, `201 Created`, `400 Bad Request`, `401 Unauthorized`, `404 Not Found`).
 * **Tratamento de Erros:** Mensagens explicativas padronizadas (ex: `{ "error": "BAD_REQUEST", "message": "Campo obrigatório ausente" }`).
 
 ---
@@ -63,8 +63,8 @@ Segurança de Borda (AWS WAF)
 
 ### Recursos AWS Utilizados (100% Alinhados à Estimativa)
 * **AWS VPC:** Rede privada virtual dividida em 3 camadas de sub-redes.
-* **Amazon EC2:** Servidor de aplicação rodando a instância `t4g.nano` (Linux, Graviton2).
-* **Amazon RDS for MySQL:** Banco de dados relacional gerenciado rodando em instância `db.t2.micro` (Single-AZ) com 20 GB de armazenamento SSD `gp2`[cite: 1, 3, 5].
+* **Amazon EC2:** Servidor de aplicação rodando a instância `t2.micro` (Linux, Graviton2).
+* **Amazon RDS for MySQL:** Banco de dados relacional gerenciado rodando em instância `db.t2.micro` (Single-AZ) com 20 GB de armazenamento SSD `gp2`.
 * **Application Load Balancer (ALB):** Balanceador de carga na porta de entrada da rede para distribuição de tráfego de camada 7[cite: 1, 3, 5].
 * **AWS WAF (Web Application Firewall):** Firewall de borda anexado ao ALB.
 
@@ -111,71 +111,71 @@ Segurança de Borda (AWS WAF)
 
     sg-ec2 (Aplicação Flask):
 
-        Inbound: Porta 5000 permitida exclusivamente de sg-alb[cite: 2, 4].
+        Inbound: Porta 5000 permitida exclusivamente de sg-alb.
 
         Outbound: Porta 3306 liberada para sg-rds.
 
     sg-rds (MySQL):
 
-        Inbound: Porta 3306 (MySQL) permitida exclusivamente de sg-ec2[cite: 2, 4].
+        Inbound: Porta 3306 (MySQL) permitida exclusivamente de sg-ec2.
 
-        Outbound: Nenhum (totalmente isolado da internet)[cite: 2, 4].
+        Outbound: Nenhum (totalmente isolado da internet).
 
 Banco de Dados (Amazon RDS)
 
-    Instância: db.t2.micro rodando MySQL 8.0 em modelo On-Demand (100% de utilização / 730 horas mensais)[cite: 1, 3, 5].
+    Instância: db.t2.micro rodando MySQL 8.0 em modelo On-Demand (100% de utilização / 730 horas mensais).
 
-    Armazenamento: 20 GB SSD de uso geral (gp2)[cite: 1, 3, 5].
+    Armazenamento: 20 GB SSD de uso geral (gp2).
 
-    Implantação: Single-AZ (Zona Única de Disponibilidade) para redução de custos no ambiente de validação[cite: 1, 3, 5].
+    Implantação: Single-AZ (Zona Única de Disponibilidade) para redução de custos no ambiente de validação.
 
 Segurança de Borda (AWS WAF)
 
-    Anexado diretamente ao ALB[cite: 1, 4, 5].
+    Anexado diretamente ao ALB.
 
-    Configurado com 1 Web ACL e 2 regras personalizadas[cite: 1, 4, 5]:
+    Configurado com 1 Web ACL e 2 regras personalizadas.
 
-        Bloqueio de injeção de código (SQL Injection)[cite: 1, 4, 5].
+        Bloqueio de injeção de código (SQL Injection).
 
-        Mitigação de sobrecarga de rede (DDoS)[cite: 1, 4, 5].HTTP) e `443` (HTTPS) vindas da Internet (`0.0.0.0/0`).
+        Mitigação de sobrecarga de rede (DDoS) (HTTP) e `443` (HTTPS) vindas da Internet (`0.0.0.0/0`).
   * **Outbound:** Porta `5000` liberada para `sg-ec2`.
 * **`sg-ec2` (Aplicação Flask):**
-  * **Inbound:** Porta `5000` permitida **exclusivamente** de `sg-alb`[cite: 2, 4].
+  * **Inbound:** Porta `5000` permitida **exclusivamente** de `sg-alb`.
   * **Outbound:** Porta `3306` liberada para `sg-rds`.
 * **`sg-rds` (MySQL):**
-  * **Inbound:** Porta `3306` (MySQL) permitida **exclusivamente** de `sg-ec2`[cite: 2, 4].
-  * **Outbound:** Nenhum (totalmente isolado da internet)[cite: 2, 4].
+  * **Inbound:** Porta `3306` (MySQL) permitida **exclusivamente** de `sg-ec2`.
+  * **Outbound:** Nenhum (totalmente isolado da internet).
 
 ### Banco de Dados (Amazon RDS)
-* **Instância:** `db.t2.micro` rodando MySQL 8.0 em modelo *On-Demand* (100% de utilização / 730 horas mensais)[cite: 1, 3, 5].
-* **Armazenamento:** 20 GB SSD de uso geral (`gp2`)[cite: 1, 3, 5].
-* **Implantação:** **Single-AZ** (Zona Única de Disponibilidade) para redução de custos no ambiente de validação[cite: 1, 3, 5].
+* **Instância:** `db.t2.micro` rodando MySQL 8.0 em modelo *On-Demand* (100% de utilização / 730 horas mensais).
+* **Armazenamento:** 20 GB SSD de uso geral (`gp2`).
+* **Implantação:** **Single-AZ** (Zona Única de Disponibilidade) para redução de custos no ambiente de validação.
 
 ### Segurança de Borda (AWS WAF)
 * Anexado diretamente ao ALB[cite: 1, 4, 5].
-* Configurado com 1 Web ACL e **2 regras personalizadas**[cite: 1, 4, 5]:
-  1. Bloqueio de injeção de código (*SQL Injection*)[cite: 1, 4, 5].
-  2. Mitigação de sobrecarga de rede (*DDoS*)[cite: 1, 4, 5].
+* Configurado com 1 Web ACL e **2 regras personalizadas**:
+  1. Bloqueio de injeção de código (*SQL Injection*):
+  2. Mitigação de sobrecarga de rede (*DDoS*).
 
 ---
 
 ## 4. Segurança e Gestão de Acessos (IAM)
 ### Estrutura de Roles e Policies
-* **`EC2-App-Role`:** Anexada ao servidor EC2. Permite apenas permissões de leitura do registro de contêineres (`AmazonEC2ContainerRegistryReadOnly`) para puxar imagens Docker do ECR[cite: 4].
-* **`GitHub-Actions-Role`:** Utiliza autenticação federada via OIDC (OpenID Connect) para que o CI/CD atualize a aplicação sem armazenar chaves de acesso estáticas no repositório[cite: 4].
+* **`EC2-App-Role`:** Anexada ao servidor EC2. Permite apenas permissões de leitura do registro de contêineres (`AmazonEC2ContainerRegistryReadOnly`) para puxar imagens Docker do ECR
+* **`GitHub-Actions-Role`:** Utiliza autenticação federada via OIDC (OpenID Connect) para que o CI/CD atualize a aplicação sem armazenar chaves de acesso estáticas no repositório
 
 ### Segurança de Dados
-* **Em Trânsito:** Criptografia via TLS/HTTPS gerenciada no ALB[cite: 2, 4].
-* **Em Repouso:** Criptografia AES-256 habilitada nos volumes do RDS e discos do EC2 via **AWS KMS**[cite: 4].
+* **Em Trânsito:** Criptografia via TLS/HTTPS gerenciada no ALB.
+* **Em Repouso:** Criptografia AES-256 habilitada nos volumes do RDS e discos do EC2 via **AWS KMS**
 
 ---
 
 ## 5. Plano de Escalonamento (Auto Scaling)
 ### Estratégia de Redimensionamento
-* **Fase Inicial / Validação (Scale Up):** Ajuste manual de recursos do EC2 (`t4g.nano` para `t3.micro` / `t3.small`) caso haja gargalos de memória[cite: 1, 2, 3, 5].
+* **Fase Inicial / Validação (Scale Up):** Ajuste manual de recursos do EC2 (`t4g.nano` para `t3.micro` / `t3.small`) caso haja gargalos de memória
 * **Fase de Produção (Scale Out):**
-  * **Configuração:** Limite de 1 a 3 instâncias EC2 rodando em paralelo via Auto Scaling Group[cite: 2, 3].
-  * **Métrica de Disparo:** Adicionar 1 nova instância quando o consumo médio de CPU atingir **80%**[cite: 4].
+  * **Configuração:** Limite de 1 a 3 instâncias EC2 rodando em paralelo via Auto Scaling Group.
+  * **Métrica de Disparo:** Adicionar 1 nova instância quando o consumo médio de CPU atingir **80%**.
   * **Proteção Financeira:** Teto máximo fixado em 3 instâncias para evitar estouro do orçamento planejado.
   ```
   ## 6. Estrutura de Banco de Dados (SQLAlchemy)
