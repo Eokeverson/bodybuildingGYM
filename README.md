@@ -323,3 +323,41 @@ A tabela abaixo reproduz **exatamente** a estimativa detalhada exportada da **Ca
 * **Custo Mensal Estimado:** $80,65 USD
 * **Custo Anual Estimado (12 Meses):** $967,80 USD
 ``
+## 9. DevOps, CI/CD e Infraestrutura como Código
+
+### 1. Infraestrutura como Código (Terraform)
+* **Provisionamento Declarativo:** Todo o ambiente AWS (VPC, Subnets Públicas e Privadas, Security Groups, EC2, RDS, ALB e WAF) é descrito declarativamente em arquivos de configuração do **Terraform** (`.tf`)[cite: 2, 4].
+* **Gestão de Estado (*State Management*):** O arquivo de estado (`terraform.tfstate`) é armazenado de forma segura e remota em um *bucket* **Amazon S3** com *State Locking* habilitado via **Amazon DynamoDB**, garantindo concorrência e rastreabilidade nas alterações de infraestrutura.
+
+---
+
+### 2. Contêinerização (Docker & Multi-Stage Build)
+* **Padronização do Ambiente:** A aplicação **Python / Flask** é empacotada em contêineres Docker, eliminando divergências entre o ambiente de desenvolvimento local e o servidor de produção[cite: 2, 4].
+* **Build Multi-Stage (`Dockerfile`):**
+  * **Estágio 1 (*Builder*):** Instala as dependências, compila pacotes e prepara o ambiente Python.
+  * **Estágio 2 (*Runner*):** Utiliza uma imagem base leve (`python:3.11-slim`), copiando apenas as dependências compiladas e o código-fonte final. Isso reduz drasticamente o tamanho da imagem e diminui a superfície de ataque.
+
+---
+
+### 3. Registro e Versionamento de Imagens (AWS ECR)
+* **Amazon Elastic Container Registry (ECR):** Atua como o repositório privado para hospedagem e versionamento das imagens Docker da aplicação[cite: 4].
+* **Estratégia de Tagging:**
+  * Cada imagem gerada no pipeline recebe a tag da **Hash do Commit (`SHA`)** para rastreabilidade auditável.
+  * A versão estável atual recebe a tag **`latest`** para consumo automático durante a implantação.
+* **Escaneamento de Vulnerabilidades:** Escaneamento automático ativado no *push* (*Scan on push*) para detectar vulnerabilidades conhecidas (CVEs) nas bibliotecas da imagem.
+
+---
+
+### 4. Pipeline de Integração e Entrega Contínua (GitHub Actions)
+O fluxo de CI/CD é acionado automaticamente a cada *push* ou *pull request* na ramificação principal (`main`):
+
+1. **Linting & Testes:** Execução da suíte de testes unitários com `pytest` e checagem de padrões de código[cite: 4].
+2. **Autenticação Segura:** Autenticação na AWS utilizando **OpenID Connect (OIDC)**, eliminando a necessidade de credenciais estáticas (`AWS_ACCESS_KEY_ID`)[cite: 4].
+3. **Build & Push:** Construção da imagem Docker e envio para o **Amazon ECR**[cite: 4].
+4. **Deploy Automático:** Atualização do serviço na instância **Amazon EC2** executando o contêiner com a nova versão sem indisponibilidade (*Zero Downtime Deployment*)[cite: 2, 4].
+
+---
+
+### 5. Gestão Segura de Secrets
+* **GitHub Secrets:** Dados sensíveis (como credenciais do MySQL, chaves JWT, tokens de API e variáveis de ambiente do Flask) são armazenados e criptografados no repositório[cite: 4].
+* **Injeção em Tempo de Execução:** Durante o pipeline de CI/CD e a inicialização do contêiner Docker na EC2, os *secrets* são injetados diretamente como variáveis de ambiente na memória, sem nunca serem gravados no código-fonte ou salvos no histórico do Git[cite: 4].
