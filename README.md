@@ -361,3 +361,5 @@ O fluxo de CI/CD é acionado automaticamente a cada *push* ou *pull request* na 
 ### 5. Gestão Segura de Secrets
 * **GitHub Secrets:** Dados sensíveis (como credenciais do MySQL, chaves JWT, tokens de API e variáveis de ambiente do Flask) são armazenados e criptografados no repositório[cite: 4].
 * **Injeção em Tempo de Execução:** Durante o pipeline de CI/CD e a inicialização do contêiner Docker na EC2, os *secrets* são injetados diretamente como variáveis de ambiente na memória, sem nunca serem gravados no código-fonte ou salvos no histórico do Git[cite: 4].
+
+Diagrama: https://docs.google.com/document/d/1ieg-9zm0ciKSQS6XEW6-9CeDwSGB5g31_KxOqqNfR3w/edit?usp=sharing
