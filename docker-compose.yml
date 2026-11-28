@@ -1,0 +1,25 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: ironfit-backend
+    restart: always
+    env_file:
+      - .env
+    volumes:
+      - ./instance:/app/instance
+      - ./log.txt:/app/log.txt
+    expose:
+      - "5000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ironfit-frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend

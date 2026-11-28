@@ -1,0 +1,193 @@
+ /* ── VARIÁVEIS ── */
+    :root {
+      --bg:        #0d0d0d;
+      --bg2:       #141414;
+      --bg3:       #1a1a1a;
+      --accent:    #f97316;
+      --accent2:   #fb923c;
+      --text:      #f0f0f0;
+      --muted:     #888;
+      --border:    #2a2a2a;
+      --radius:    12px;
+      --font-head: 'Bebas Neue', sans-serif;
+      --font-body: 'Outfit', sans-serif;
+    }
+
+    /* ── RESET ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-weight: 400;
+      line-height: 1.6;
+    }
+
+    /* ── NAVBAR ── */
+    #mainNav {
+      background: rgba(13,13,13,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+      transition: background .3s;
+    }
+    #mainNav.scrolled { background: rgba(13,13,13,0.98); }
+
+    .navbar-brand {
+      font-family: var(--font-head);
+      font-size: 1.8rem;
+      color: var(--text) !important;
+      letter-spacing: 2px;
+    }
+    .brand-accent { color: var(--accent); }
+    .brand-icon { font-size: 1.4rem; }
+
+    .nav-link {
+      color: var(--muted) !important;
+      font-weight: 500;
+      font-size: .9rem;
+      letter-spacing: .5px;
+      padding: 6px 12px !important;
+      border-radius: 6px;
+      transition: color .2s, background .2s;
+    }
+    .nav-link:hover { color: var(--text) !important; }
+
+    .btn-nav-outline {
+      border: 1px solid var(--border) !important;
+      color: var(--text) !important;
+    }
+    .btn-nav-outline:hover { border-color: var(--accent) !important; color: var(--accent) !important; }
+
+    .btn-nav-solid {
+      background: var(--accent) !important;
+      color: #000 !important;
+      font-weight: 600 !important;
+    }
+    .btn-nav-solid:hover { background: var(--accent2) !important; }
+
+    .toggler-icon {
+      display: block;
+      width: 22px; height: 2px;
+      background: var(--text);
+      margin: 5px 0;
+      border-radius: 2px;
+    }
+    .navbar-toggler { border: none; background: none; padding: 4px; }
+    .navbar-toggler:focus { box-shadow: none; }
+
+    .dropdown-menu {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px;
+    }
+    .dropdown-item {
+      color: var(--muted);
+      border-radius: 6px;
+      font-size: .9rem;
+      padding: 8px 14px;
+      transition: background .2s, color .2s;
+    }
+    .dropdown-item:hover { background: var(--border); color: var(--text); }
+
+    /* ── FLASH MESSAGES ── */
+    .flash-container {
+      position: fixed;
+      top: 80px; right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+    }
+    .flash-msg {
+      padding: 12px 18px;
+      border-radius: var(--radius);
+      font-size: .9rem;
+      font-weight: 500;
+      border-left: 4px solid;
+      animation: slideIn .3s ease;
+    }
+    .flash-success { background: #0a2e1a; border-color: #22c55e; color: #86efac; }
+    .flash-danger  { background: #2e0a0a; border-color: #ef4444; color: #fca5a5; }
+    .flash-warning { background: #2e1f0a; border-color: #f97316; color: #fdba74; }
+    .flash-info    { background: #0a1a2e; border-color: #3b82f6; color: #93c5fd; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ── BOTÕES GLOBAIS ── */
+    .btn-accent {
+      background: var(--accent);
+      color: #000;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 28px;
+      font-family: var(--font-body);
+      font-size: .95rem;
+      letter-spacing: .5px;
+      cursor: pointer;
+      transition: background .2s, transform .15s;
+    }
+    .btn-accent:hover { background: var(--accent2); transform: translateY(-2px); }
+
+    .btn-outline-accent {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px 28px;
+      font-weight: 600;
+      font-size: .95rem;
+      cursor: pointer;
+      transition: background .2s, color .2s, transform .15s;
+    }
+    .btn-outline-accent:hover {
+      background: var(--accent);
+      color: #000;
+      transform: translateY(-2px);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      padding: 40px 0 24px;
+      color: var(--muted);
+      font-size: .85rem;
+    }
+    footer .brand {
+      font-family: var(--font-head);
+      font-size: 1.6rem;
+      color: var(--text);
+      letter-spacing: 2px;
+    }
+    footer .brand span { color: var(--accent); }
+    footer a { color: var(--muted); text-decoration: none; transition: color .2s; }
+    footer a:hover { color: var(--accent); }
+
+    /* ── UTILITÁRIOS ── */
+    .section-label {
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .section-title {
+      font-family: var(--font-head);
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      letter-spacing: 1px;
+      line-height: 1.1;
+      color: var(--text);
+    }
+  .logo-raio {
+    width: 40px;
+    height: auto;
+  }

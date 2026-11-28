@@ -1,0 +1,57 @@
+.admin-section { min-height: 100vh; padding: 100px 0 80px; }
+  .admin-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 32px; }
+  .admin-nav a {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 9px 18px; font-size: .85rem; font-weight: 600; color: var(--muted);
+    text-decoration: none; transition: border-color .2s, color .2s, background .2s;
+  }
+  .admin-nav a:hover, .admin-nav a.active {
+    border-color: var(--accent); color: var(--accent); background: rgba(249,115,22,.05);
+  }
+  .page-header { margin-bottom: 28px; }
+  .page-header h1 { font-family: var(--font-head); font-size: 2rem; letter-spacing: 1px; }
+  .page-header p { color: var(--muted); font-size: .9rem; margin-top: 4px; }
+
+  .inst-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+
+  .inst-card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 14px;
+    padding: 24px; transition: border-color .3s;
+  }
+  .inst-card:hover { border-color: rgba(249,115,22,.3); }
+
+  .inst-header { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .inst-avatar {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-head); font-size: 1.3rem; color: #000; flex-shrink: 0;
+  }
+  .inst-nome { font-weight: 700; font-size: 1rem; }
+  .inst-email { font-size: .82rem; color: var(--muted); margin-top: 2px; }
+
+  .inst-stats { display: flex; gap: 12px; margin-bottom: 16px; }
+  .inst-stat {
+    background: var(--bg3); border-radius: 8px; padding: 8px 14px;
+    text-align: center; flex: 1;
+  }
+  .inst-stat-num { font-family: var(--font-head); font-size: 1.1rem; color: var(--accent); }
+  .inst-stat-label { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  .btn-remover {
+    width: 100%; background: transparent; color: #f87171;
+    border: 1px solid rgba(239,68,68,.4); border-radius: 8px;
+    padding: 9px; font-size: .85rem; font-weight: 600;
+    cursor: pointer; transition: background .2s, color .2s;
+  }
+  .btn-remover:hover { background: #ef4444; color: #fff; border-color: #ef4444; }
+
+  .empty-state { text-align: center; padding: 80px 20px; color: var(--muted); }
+  .btn-editar {
+    background: transparent; color: var(--accent);
+    border: 1px solid rgba(249,115,22,.4); border-radius: 6px;
+    padding: 6px 14px; font-size: .8rem; font-weight: 600;
+    text-decoration: none; transition: background .2s, color .2s;
+    display: inline-block;
+}
+.btn-editar:hover { background: var(--accent); color: #000; }

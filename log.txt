@@ -1,0 +1,49 @@
+[2026-06-06 17:02] brabo@gmail.com - Logout
+[2026-06-06 17:02] Keverson@gmail.com - Login como Instrutor
+[2026-06-06 17:03] Keverson@gmail.com - Logout
+[2026-06-06 17:03] dhon@gmail.com - Login como Aluno
+[2026-06-06 17:03] dhon@gmail.com - Agendamento com instrutor ID 1
+[2026-06-06 17:04] dhon@gmail.com - Logout
+[2026-06-06 17:04] admin@ironfit.com - Login como Administrador
+[2026-06-06 17:05] admin@ironfit.com - Logout
+[2026-06-06 21:55] dhon@gmail.com - Login como Aluno
+[2026-06-06 21:55] dhon@gmail.com - Logout de Aluno
+[2026-06-06 21:56] dhon@gmail.com - Login como Aluno
+[2026-06-06 21:56] dhon@gmail.com - Cancelamento de aula com Keverson Wilian no horário 17:00 às 19:00
+[2026-06-06 21:56] dhon@gmail.com - Cancelamento de inscrição na academia
+[2026-06-06 21:56] dhon@gmail.com - Login como Aluno
+[2026-06-06 21:56] dhon@gmail.com - Escolha do plano Plano Pro
+[2026-06-06 21:56] dhon@gmail.com - Agendamento com instrutor Keverson Wilian no horário 10:00 às 12:00
+[2026-06-06 21:56] dhon@gmail.com - Logout de Aluno
+[2026-06-06 21:57] admin@ironfit.com - Login como Administrador
+[2026-06-06 23:23] admin@ironfit.com - Logout de Administrador
+[2026-06-06 23:23] admin@ironfit.com - Login como Administrador
+[2026-06-07 12:33] admin@ironfit.com - Edição do aluno Braboo (ID 2)
+[2026-06-07 12:33] admin@ironfit.com - Edição do aluno Dhon Everton Nobre (ID 1)
+[2026-06-07 12:33] admin@ironfit.com - Edição do instrutor Keverson (ID 1)
+[2026-06-07 12:45] admin@ironfit.com - Criação do plano Arthur — R$ 60.0
+[2026-06-07 12:45] admin@ironfit.com - Remoção do plano Arthur — 0 aluno(s) desvinculado(s)
+[2026-06-07 12:46] admin@ironfit.com - Logout de Administrador
+[2026-06-07 12:46] Keverson@gmail.com - Login como Instrutor
+[2026-06-07 12:46] Keverson@gmail.com - Logout de Instrutor
+[2026-06-07 12:47] dhon@gmail.com - Login como Aluno
+[2026-06-07 13:37] dhon@gmail.com - Edição do próprio perfil
+[2026-06-07 13:38] dhon@gmail.com - Logout de Aluno
+[2026-06-07 13:38] Keverson@gmail.com - Login como Instrutor
+[2026-06-07 13:39] Keverson@gmail.com - Edição do próprio perfil
+[2026-06-07 13:39] Keverson@gmail.com - Logout de Instrutor
+[2026-06-07 14:18] admin@ironfit.com - Login como Administrador
+[2026-06-08 22:56] admin@ironfit.com - Logout de Administrador
+[2026-06-08 22:59] Arthurr@gmail.com - Cadastro de aluno
+[2026-06-08 22:59] Arthurr@gmail.com - Login como Aluno
+[2026-06-08 22:59] Arthurr@gmail.com - Escolha do plano Plano Intermediário
+[2026-06-08 23:05] Arthurr@gmail.com - Agendamento com instrutor Keverson Wilian no horário 17:00 às 19:00
+[2026-06-08 23:05] Arthurr@gmail.com - Troca de plano: Plano Intermediário → Plano Pro
+[2026-06-08 23:06] Arthurr@gmail.com - Logout de Aluno
+[2026-06-08 23:06] admin@ironfit.com - Tentativa de login falhou: Senha incorreta.
+[2026-06-08 23:06] admin@ironfit.com - Login como Administrador
+[2026-06-08 23:15] admin@ironfit.com - Logout de Administrador
+[2026-11-26 19:40] arthur@email.com - Cadastro de aluno
+[2026-11-26 19:40] arthur@email.com - Login como Aluno
+[2026-11-26 19:40] arthur@email.com - Escolha do plano Plano Pro
+[2026-11-26 19:40] arthur@email.com - Cancelamento de inscrição na academia

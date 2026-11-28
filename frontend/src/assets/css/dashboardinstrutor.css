@@ -1,0 +1,121 @@
+.dash-section { min-height: 100vh; padding: 100px 0 80px; }
+
+  .dash-hero {
+    background: linear-gradient(135deg, var(--bg2), #0d1a2e);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .dash-hero::after {
+    
+    position: absolute;
+    right: 40px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 8rem;
+    opacity: .06;
+    pointer-events: none;
+  }
+  .dash-hello { font-family: var(--font-head); font-size: clamp(1.4rem, 4vw, 2rem); letter-spacing: 1px; }
+  .dash-hello span { color: var(--accent); }
+  .dash-hero-sub { color: var(--muted); font-size: .9rem; margin-top: 4px; }
+
+  /* Stat cards */
+  .stat-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    text-align: center;
+    transition: border-color .3s;
+  }
+  .stat-card:hover { border-color: rgba(249,115,22,.3); }
+  .stat-num { font-family: var(--font-head); font-size: 2.5rem; color: var(--accent); line-height: 1; }
+  .stat-label { font-size: .78rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 6px; }
+
+  /* Agenda */
+  .agenda-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+  }
+  .agenda-title {
+    font-family: var(--font-head);
+    font-size: 1.4rem;
+    letter-spacing: 1px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Slot grid */
+  .slots-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .slot-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: border-color .2s;
+  }
+  .slot-item.ocupado { border-color: rgba(34,197,94,.2); }
+  .slot-item.livre { border-color: var(--border); opacity: .5; }
+  .slot-item:hover { border-color: rgba(249,115,22,.3); opacity: 1; }
+
+  .slot-horario {
+    background: var(--accent);
+    color: #000;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: var(--font-head);
+    font-size: .95rem;
+    letter-spacing: 1px;
+    text-align: center;
+    min-width: 90px;
+    flex-shrink: 0;
+  }
+  .slot-horario.livre-bg {
+    background: var(--border);
+    color: var(--muted);
+  }
+
+  .slot-aluno-nome { font-weight: 600; font-size: .95rem; }
+  .slot-aluno-email { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+  .slot-livre-text { color: var(--muted); font-size: .9rem; }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+
+  .btn-sm-outline {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 16px;
+    font-size: .82rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: border-color .2s, color .2s;
+  }
+  .btn-sm-outline:hover { border-color: var(--accent); color: var(--accent); }

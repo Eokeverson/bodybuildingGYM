@@ -1,0 +1,88 @@
+ .admin-section { min-height: 100vh; padding: 100px 0 80px; }
+  .admin-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 32px; }
+  .admin-nav a {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 9px 18px; font-size: .85rem; font-weight: 600; color: var(--muted);
+    text-decoration: none; transition: border-color .2s, color .2s, background .2s;
+  }
+  .admin-nav a:hover, .admin-nav a.active {
+    border-color: var(--accent); color: var(--accent); background: rgba(249,115,22,.05);
+  }
+  .page-header { margin-bottom: 28px; }
+  .page-header h1 { font-family: var(--font-head); font-size: 2rem; letter-spacing: 1px; }
+  .page-header p { color: var(--muted); font-size: .9rem; margin-top: 4px; }
+
+  /* Form criar plano */
+  .criar-card {
+    background: var(--bg2); border: 1px solid rgba(249,115,22,.3);
+    border-radius: 16px; padding: 32px; margin-bottom: 32px;
+  }
+  .criar-title {
+    font-family: var(--font-head); font-size: 1.3rem; letter-spacing: 1px;
+    margin-bottom: 24px; color: var(--accent);
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-full { grid-column: 1 / -1; }
+
+  .field label {
+    display: block; font-size: .75rem; font-weight: 600;
+    letter-spacing: 1px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 7px;
+  }
+  .field input, .field textarea {
+    width: 100%; background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px; color: var(--text);
+    font-family: var(--font-body); font-size: .9rem; outline: none;
+    transition: border-color .2s; resize: vertical;
+  }
+  .field input:focus, .field textarea:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 3px rgba(249,115,22,.1);
+  }
+  .field input::placeholder, .field textarea::placeholder { color: #555; }
+  .field-error { font-size: .78rem; color: #f87171; margin-top: 5px; }
+
+  .btn-criar {
+    background: var(--accent); color: #000; font-weight: 700;
+    border: none; border-radius: 10px; padding: 12px 28px;
+    font-family: var(--font-body); font-size: .95rem; cursor: pointer;
+    transition: background .2s; margin-top: 8px;
+  }
+  .btn-criar:hover { background: var(--accent2); }
+
+  /* Lista planos */
+  .planos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+
+  .plano-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 14px; padding: 28px; display: flex;
+    flex-direction: column; transition: border-color .3s;
+  }
+  .plano-card:hover { border-color: rgba(249,115,22,.3); }
+
+  .plano-nome { font-family: var(--font-head); font-size: 1.5rem; letter-spacing: 2px; margin-bottom: 4px; }
+  .plano-preco { font-family: var(--font-head); font-size: 2.2rem; color: var(--accent); line-height: 1; margin: 12px 0; }
+  .plano-preco span { font-family: var(--font-body); font-size: .9rem; color: var(--muted); }
+  .plano-divider { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+
+  .plano-lista { list-style: none; padding: 0; flex: 1; margin-bottom: 20px; }
+  .plano-lista li { padding: 4px 0; font-size: .85rem; display: flex; gap: 8px; }
+  .icon-v { color: #22c55e; }
+  .icon-x { color: #ef4444; }
+
+  .btn-remover-plano {
+    width: 100%; background: transparent; color: #f87171;
+    border: 1px solid rgba(239,68,68,.4); border-radius: 8px;
+    padding: 9px; font-size: .85rem; font-weight: 600;
+    cursor: pointer; transition: background .2s, color .2s;
+  }
+  .btn-remover-plano:hover { background: #ef4444; color: #fff; border-color: #ef4444; }
+
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+  .btn-editar {
+    background: transparent; color: var(--accent);
+    border: 1px solid rgba(249,115,22,.4); border-radius: 6px;
+    padding: 6px 14px; font-size: .8rem; font-weight: 600;
+    text-decoration: none; transition: background .2s, color .2s;
+    display: inline-block;
+}
+.btn-editar:hover { background: var(--accent); color: #000; }
