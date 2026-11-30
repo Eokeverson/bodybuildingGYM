@@ -1,4 +1,3 @@
-
 name: Deploy IronFit to AWS
 
 on:
@@ -27,7 +26,7 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Login to Amazon ECR
@@ -53,3 +52,39 @@ jobs:
           tags: |
             ${{ steps.login-ecr.outputs.registry }}/sga-frontend:latest
             ${{ steps.login-ecr.outputs.registry }}/sga-frontend:${{ github.sha }}
+
+  deploy-ec2:
+    name: Deploy to EC2
+    needs: build-and-push
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Copy docker-compose.yml to EC2
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ubuntu
+          key: ${{ secrets.EC2_SSH_KEY }}
+          source: "docker-compose.yml"
+          target: "~/sga-app"
+
+      - name: Pull images and restart containers on EC2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ubuntu
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            cd ~/sga-app
+            cat << 'EOF' > .env
+            DATABASE_URI=${{ secrets.DATABASE_URI }}
+            SECRET_KEY=${{ secrets.SECRET_KEY }}
+            EOF
+            aws ecr get-login-password --region us-east-2 | docker login --username AWS --password-stdin 749051227351.dkr.ecr.us-east-2.amazonaws.com
+            docker compose pull
+            docker compose up -d --remove-orphans
+            docker compose exec -T backend flask db upgrade
+            docker image prune -f
