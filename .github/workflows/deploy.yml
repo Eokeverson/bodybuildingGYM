@@ -1,90 +1,51 @@
-name: Deploy IronFit to AWS
+name: CI/CD IronFit AWS
 
 on:
   push:
     branches:
       - main
-  workflow_dispatch:
 
 permissions:
-  contents: read
   id-token: write
+  contents: read
 
 env:
   AWS_REGION: us-east-2
-  AWS_ACCOUNT_ID: "749051227351"
+  ECR_BACKEND_REPO: sga-backend
+  ECR_FRONTEND_REPO: sga-frontend
+  ASG_NAME: ironfit-asg
 
 jobs:
-  build-and-push:
-    name: Build and Push Docker Images
+  build-and-deploy:
+    name: Build ECR & Refresh Auto Scaling
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout do código
         uses: actions/checkout@v4
 
-      - name: Configure AWS credentials
+      - name: Autenticar na AWS via OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          role-to-assume: arn:aws:iam::749051227351:role/GitHub-Actions-Role
           aws-region: ${{ env.AWS_REGION }}
 
-      - name: Login to Amazon ECR
+      - name: Login no Amazon ECR
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Build and push backend
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: ./Dockerfile.backend
-          push: true
-          tags: |
-            ${{ steps.login-ecr.outputs.registry }}/sga-backend:latest
-            ${{ steps.login-ecr.outputs.registry }}/sga-backend:${{ github.sha }}
+      - name: Build e Push das imagens (Backend e Frontend)
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        run: |
+          docker build -t $ECR_REGISTRY/$ECR_BACKEND_REPO:latest -f Dockerfile.backend .
+          docker push $ECR_REGISTRY/$ECR_BACKEND_REPO:latest
 
-      - name: Build and push frontend
-        uses: docker/build-push-action@v6
-        with:
-          context: ./frontend
-          file: ./frontend/Dockerfile
-          push: true
-          tags: |
-            ${{ steps.login-ecr.outputs.registry }}/sga-frontend:latest
-            ${{ steps.login-ecr.outputs.registry }}/sga-frontend:${{ github.sha }}
+          docker build -t $ECR_REGISTRY/$ECR_FRONTEND_REPO:latest -f frontend/Dockerfile ./frontend
+          docker push $ECR_REGISTRY/$ECR_FRONTEND_REPO:latest
 
-  deploy-ec2:
-    name: Deploy to EC2
-    needs: build-and-push
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Copy docker-compose.yml to EC2
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ubuntu
-          key: ${{ secrets.EC2_SSH_KEY }}
-          source: "docker-compose.yml"
-          target: "~/sga-app"
-
-      - name: Pull images and restart containers on EC2
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ubuntu
-          key: ${{ secrets.EC2_SSH_KEY }}
-          script: |
-            cd ~/sga-app
-            cat << 'EOF' > .env
-            DATABASE_URI=${{ secrets.DATABASE_URI }}
-            SECRET_KEY=${{ secrets.SECRET_KEY }}
-            EOF
-            aws ecr get-login-password --region us-east-2 | docker login --username AWS --password-stdin 749051227351.dkr.ecr.us-east-2.amazonaws.com
-            docker compose pull
-            docker compose up -d --remove-orphans
-            docker compose exec -T backend flask db upgrade
-            docker image prune -f
+      - name: Disparar Instance Refresh no Auto Scaling Group
+        run: |
+          aws autoscaling start-instance-refresh \
+            --auto-scaling-group-name ${{ env.ASG_NAME }} \
+            --preferences '{"MinHealthyPercentage": 50, "InstanceWarmup": 120}'
