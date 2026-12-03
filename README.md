@@ -1,183 +1,117 @@
-# Sistema de Gestão de Academia (SGA) — API & Cloud Architecture
+# Sistema de Gestão de Academia (SGA — IronFit) — API & Cloud Architecture
 
 ## 1. Visão Geral e Diferenciais do Projeto
+
 ### Propósito do Projeto
-O **Sistema de Gestão de Academia (SGA)** é uma solução *cloud-native* desenvolvida para gerenciar alunos, matrículas, treinos e agendamentos de vagas em horários de pico. O projeto resolve gargalos operacionais e otimiza a ocupação do espaço através de uma infraestrutura desacoplada, resiliente e segura hospedada na AWS.
+O **Sistema de Gestão de Academia (SGA — IronFit)** é uma aplicação web *cloud-native* desenvolvida para gerenciar alunos, planos, instrutores e agendamentos de horários em academias. O projeto resolve gargalos operacionais de controle de vagas e fichas de treino através de uma infraestrutura desacoplada, escalável e segura hospedada na AWS.
 
 ### Diferenciais Competitivos e Técnicos
-* **Arquitetura Desacoplada:** Backend construído em **Python / Flask** empacotado em contêineres **Docker**, garantindo portabilidade entre desenvolvimento local e produção.
-* **Segurança em Camadas (*Defense in Depth*):** Proteção perimetral na borda (**AWS WAF**), no Load Balancer (**ALB**) e na aplicação (**WTForms** para CSRF e **Bcrypt** para hashing de senhas)
-* **Previsibilidade Financeira:** Infraestrutura projetada sob medida para cobrir os requisitos operacionais com custo fixado em **$80,65 USD/mês**.
+* **Arquitetura Desacoplada:** Frontend em **Angular** e backend em **Python / Flask** empacotados em contêineres **Docker**, garantindo portabilidade entre o ambiente local e a nuvem.
+* **Segurança em Camadas (*Defense in Depth*):** Proteção perimetral na borda (**AWS WAF**), isolamento de rede via **Security Groups** entre Load Balancer (**ALB**), **EC2** e **RDS**, além de proteção na aplicação (**WTForms** para CSRF, **Flask-Login** para controle de sessão e **Bcrypt** para hashing de senhas).
+* **Alta Disponibilidade e Escalabilidade:** Distribuição de tráfego com **Application Load Balancer** e **Auto Scaling Group** com substituição automatizada de instâncias (*Instance Refresh*) via CI/CD.
 
 ---
 
 ## 2. Jornadas de Usuário e Usabilidade
+
 ### Jornadas Principais
-1. **Autenticação:** O usuário envia credenciais via `POST /api/v1/auth/login`. O servidor valida e retorna um token **JWT**.
-2. **Reserva de Vaga:** O aluno consulta os horários disponíveis (`GET /api/v1/slots`) e realiza o agendamento (`POST /api/v1/reservas`) enviando o token JWT no cabeçalho `Authorization: Bearer <token>`.
-3. **Gestão de Treinos:** O instrutor cria e atualiza a ficha de treino do aluno (`POST /api/v1/treinos`) e acompanha a presença.
+1. **Autenticação e Controle de Sessão:** O usuário autentica suas credenciais e o servidor valida o hash da senha com **Bcrypt**, estabelecendo uma sessão segura gerenciada pelo **Flask-Login** com perfis distintos para alunos, instrutores e administradores.
+2. **Reserva de Vaga (Agenda):** O aluno consulta os horários disponíveis (`slots` de 1 a 6 por instrutor) e realiza o agendamento, respeitando a restrição de unicidade por horário e instrutor.
+3. **Gestão de Planos e Cadastros:** O administrador gerencia planos de mensalidade, instrutores e vínculos dos alunos na base relacional.
 
 ### Usabilidade e DX (Developer Experience)
-* **API Semântica:** Respostas em JSON com paginaConectividade e Security Groups
-
-    sg-alb (Load Balancer):
-
-        Inbound: Portas 80 (HTTP) e 443 (HTTPS) vindas da Internet (0.0.0.0/0).
-
-        Outbound: Porta 5000 liberada para sg-ec2.
-
-    sg-ec2 (Aplicação Flask):
-
-        Inbound: Porta 5000 permitida exclusivamente de sg-alb
-
-        Outbound: Porta 3306 liberada para sg-rds.
-
-    sg-rds (MySQL):
-
-        Inbound: Porta 3306 (MySQL) permitida exclusivamente de sg-ec2
-
-        Outbound: Nenhum (totalmente isolado da internet)
-
-Banco de Dados (Amazon RDS)
-
-    Instância: db.t2.micro rodando MySQL 8.0 em modelo On-Demand (100% de utilização / 730 horas mensais)
-
-    Armazenamento: 20 GB SSD de uso geral (gp2)
-
-    Implantação: Single-AZ (Zona Única de Disponibilidade) para redução de custos no ambiente de validação.
-
-Segurança de Borda (AWS WAF)
-
-    Anexado diretamente ao ALB.
-
-    Configurado com 1 Web ACL e 2 regras personalizadas:
-
-        Bloqueio de injeção de código (SQL Injection)
-
-        Mitigação de sobrecarga de rede (DDoS) padronizada e uso rigoroso de códigos HTTP (`200 OK`, `201 Created`, `400 Bad Request`, `401 Unauthorized`, `404 Not Found`).
-* **Tratamento de Erros:** Mensagens explicativas padronizadas (ex: `{ "error": "BAD_REQUEST", "message": "Campo obrigatório ausente" }`).
+* **Padronização HTTP e Respostas Semânticas:** Uso consistente de códigos de status HTTP (`200 OK`, `201 Created`, `400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, `404 Not Found`) e respostas JSON estruturadas nos endpoints REST.
+* **Tratamento de Erros e Validação:** Validação de formulários e payloads via **WTForms** com mensagens explicativas padronizadas (ex.: `{ "error": "BAD_REQUEST", "message": "Campo obrigatório ausente" }`).
 
 ---
 
 ## 3. System Design e Arquitetura Cloud (AWS)
 
-### Recursos AWS Utilizados (100% Alinhados à Estimativa)
-* **AWS VPC:** Rede privada virtual dividida em 3 camadas de sub-redes.
-* **Amazon EC2:** Servidor de aplicação rodando a instância `t2.micro` (Linux, Graviton2).
-* **Amazon RDS for MySQL:** Banco de dados relacional gerenciado rodando em instância `db.t2.micro` (Single-AZ) com 20 GB de armazenamento SSD `gp2`.
-* **Application Load Balancer (ALB):** Balanceador de carga na porta de entrada da rede para distribuição de tráfego de camada 7.
-* **AWS WAF (Web Application Firewall):** Firewall de borda anexado ao ALB.
+### Recursos AWS Utilizados (Região: `us-east-2` — US East Ohio)
+* **Amazon Route 53:** Serviço de DNS autoritativo (*Public Hosted Zone*) configurado com registro `A` (Alias) apontando para o Application Load Balancer.
+* **AWS WAF (Web Application Firewall):** Firewall de borda (`ironfit-waf`) anexado ao ALB para filtragem de tráfego malicioso.
+* **Application Load Balancer (ALB):** Balanceador de carga de camada 7 (`ironfit-alb`) distribuindo requisições HTTP para o Target Group (`ironfit-tg`).
+* **Amazon EC2 & Auto Scaling Group (`ironfit-asg`):** Grupo de escalonamento automático baseado em Launch Template (`ironfit-lt`) executando instâncias Linux (`t2.micro` / `t3.micro`) com os contêineres Docker da aplicação.
+* **Amazon ECR:** Registro privado de contêineres armazenando as imagens versionadas do backend e do frontend.
+* **Amazon RDS for MySQL:** Banco de dados relacional gerenciado rodando MySQL 8.0 (`db.t2.micro` / `db.t3.micro`, Single-AZ, 20 GB SSD `gp2`) isolado na camada de dados.
 
-### Topologia de Rede (VPC)
+### Topologia de Rede e Fluxo de Tráfego
 ```text
-                                INTERNET
-                                   │
-                                   ▼
-                  ┌─────────────────────────────────┐
-                  │       AWS WAF (Firewall)        │
-                  └─────────────────────────────────┘
-                                   │
-                                   ▼
-    VPC (10.0.0.0/16)              │
-   ┌───────────────────────────────┼───────────────────────────────┐
-   │ SUB-REDE PÚBLICA (`10.0.1.0/24`)                              │
-   │ ┌───────────────────────────────────────────────────────────┐ │
-   │ │            Application Load Balancer (ALB)                │ │
-   │ └───────────────────────────────────────────────────────────┘ │
-   │                               │                               │
-   │───────────────────────────────┼───────────────────────────────│
-   │ SUB-REDE PRIVADA APLICAÇÃO (`10.0.2.0/24`)                    │
-   │ ┌─────────────────────────────▼───────────────────────────┐   │
-   │ │ Amazon EC2 (t2.nano - Docker / Flask)                  │   │
-   │ └─────────────────────────────┬───────────────────────────┘   │
-   │                               │                               │
-   │───────────────────────────────┼───────────────────────────────│
-   │ SUB-REDE PRIVADA DADOS (`10.0.3.0/24`)                        │
-   │ ┌─────────────────────────────▼───────────────────────────┐   │
-   │ │ Amazon RDS for MySQL (db.t2.micro - Single-AZ)           │   │
-   │ └─────────────────────────────────────────────────────────┘   │
-   └───────────────────────────────────────────────────────────────┘
+                              INTERNET
+                                 │
+                                 ▼
+                ┌─────────────────────────────────┐
+                │     Amazon Route 53 (DNS)       │
+                │      Registro A (Alias ALB)     │
+                └────────────────┬────────────────┘
+                                 │
+                                 ▼
+                ┌─────────────────────────────────┐
+                │   AWS WAF (ironfit-waf / ACL)   │
+                └────────────────┬────────────────┘
+                                 │
+   VPC (10.0.0.0/16)             ▼
+  ┌──────────────────────────────────────────────────────────────┐
+  │ Camada Pública                                               │
+  │ ┌──────────────────────────────────────────────────────────┐ │
+  │ │          Application Load Balancer (ironfit-alb)         │ │
+  │ └────────────────────────────┬─────────────────────────────┘ │
+  ├──────────────────────────────┼───────────────────────────────┤
+  │ Camada de Aplicação (Auto Scaling Group: ironfit-asg)        │
+  │ ┌────────────────────────────▼─────────────────────────────┐ │
+  │ │     Amazon EC2 (t2.micro / t3.micro — Docker Compose)    │ │
+  │ └────────────────────────────┬─────────────────────────────┘ │
+  ├──────────────────────────────┼───────────────────────────────┤
+  │ Camada de Dados                                              │
+  │ ┌────────────────────────────▼─────────────────────────────┐ │
+  │ │     Amazon RDS for MySQL (db.t2.micro — Single-AZ)       │ │
+  │ └──────────────────────────────────────────────────────────┘ │
+  └──────────────────────────────────────────────────────────────┘
 ```
 
 ### Conectividade e Security Groups
-* **`sg-alb` (Load Balancer):**
-  * **Inbound:** Portas `80` (Conectividade e Security Groups
-
-    sg-alb (Load Balancer):
-
-        Inbound: Portas 80 (HTTP) e 443 (HTTPS) vindas da Internet (0.0.0.0/0).
-
-        Outbound: Porta 5000 liberada para sg-ec2.
-
-    sg-ec2 (Aplicação Flask):
-
-        Inbound: Porta 5000 permitida exclusivamente de sg-alb.
-
-        Outbound: Porta 3306 liberada para sg-rds.
-
-    sg-rds (MySQL):
-
-        Inbound: Porta 3306 (MySQL) permitida exclusivamente de sg-ec2.
-
-        Outbound: Nenhum (totalmente isolado da internet).
-
-Banco de Dados (Amazon RDS)
-
-    Instância: db.t2.micro rodando MySQL 8.0 em modelo On-Demand (100% de utilização / 730 horas mensais).
-
-    Armazenamento: 20 GB SSD de uso geral (gp2).
-
-    Implantação: Single-AZ (Zona Única de Disponibilidade) para redução de custos no ambiente de validação.
-
-Segurança de Borda (AWS WAF)
-
-    Anexado diretamente ao ALB.
-
-    Configurado com 1 Web ACL e 2 regras personalizadas.
-
-        Bloqueio de injeção de código (SQL Injection).
-
-        Mitigação de sobrecarga de rede (DDoS) (HTTP) e `443` (HTTPS) vindas da Internet (`0.0.0.0/0`).
-  * **Outbound:** Porta `5000` liberada para `sg-ec2`.
-* **`sg-ec2` (Aplicação Flask):**
-  * **Inbound:** Porta `5000` permitida **exclusivamente** de `sg-alb`.
-  * **Outbound:** Porta `3306` liberada para `sg-rds`.
-* **`sg-rds` (MySQL):**
-  * **Inbound:** Porta `3306` (MySQL) permitida **exclusivamente** de `sg-ec2`.
-  * **Outbound:** Nenhum (totalmente isolado da internet).
-
-### Banco de Dados (Amazon RDS)
-* **Instância:** `db.t2.micro` rodando MySQL 8.0 em modelo *On-Demand* (100% de utilização / 730 horas mensais).
-* **Armazenamento:** 20 GB SSD de uso geral (`gp2`).
-* **Implantação:** **Single-AZ** (Zona Única de Disponibilidade) para redução de custos no ambiente de validação.
+* **`ironfit-alb-sg` (Application Load Balancer):**
+  * **Inbound:** Porta `80` (HTTP) aberta para a Internet (`0.0.0.0/0`).
+  * **Outbound:** Tráfego liberado para a porta `80` do `ec2-academia-sg`.
+* **`ec2-academia-sg` (Instâncias EC2 — Aplicação Docker):**
+  * **Inbound:** Porta `80` (HTTP) permitida **exclusivamente** a partir do Security Group `ironfit-alb-sg` (bloqueando acesso direto por IP público na camada web) e porta `22` (SSH) para administração.
+  * **Outbound:** Porta `3306` liberada para o Security Group do RDS e saída HTTPS (`443`) para pull de imagens no Amazon ECR.
+* **`rds-academia-sg` (Amazon RDS MySQL):**
+  * **Inbound:** Porta `3306` (MySQL) permitida **exclusivamente** a partir do Security Group `ec2-academia-sg`.
+  * **Outbound:** Sem acesso público (isolado da Internet).
 
 ### Segurança de Borda (AWS WAF)
-* Anexado diretamente ao ALB
-* Configurado com 1 Web ACL e **2 regras personalizadas**:
-  1. Bloqueio de injeção de código (*SQL Injection*):
-  2. Mitigação de sobrecarga de rede (*DDoS*).
+* Anexado diretamente ao **`ironfit-alb`**.
+* Configurado com a Web ACL **`ironfit-waf`** utilizando **3 grupos de regras gerenciadas gratuitas da AWS (*AWS Managed Rule Groups*)**:
+  1. **Core rule set (CRS):** Proteção contra vulnerabilidades gerais da web (OWASP Top 10, XSS, LFI).
+  2. **SQL database:** Bloqueio ativo de tentativas de injeção de SQL (*SQL Injection*) em parâmetros de URL e corpo das requisições.
+  3. **Known bad inputs:** Bloqueio de padrões e payloads maliciosos amplamente conhecidos.
 
 ---
 
 ## 4. Segurança e Gestão de Acessos (IAM)
+
 ### Estrutura de Roles e Policies
-* **`EC2-App-Role`:** Anexada ao servidor EC2. Permite apenas permissões de leitura do registro de contêineres (`AmazonEC2ContainerRegistryReadOnly`) para puxar imagens Docker do ECR
-* **`GitHub-Actions-Role`:** Utiliza autenticação federada via OIDC (OpenID Connect) para que o CI/CD atualize a aplicação sem armazenar chaves de acesso estáticas no repositório
+* **`EC2-App-Role`:** Anexada às instâncias do Auto Scaling Group via *Instance Profile*. Concede permissão de leitura ao registro de contêineres (`AmazonEC2ContainerRegistryReadOnly`) para autenticar e baixar imagens Docker do Amazon ECR sem credenciais fixas na máquina.
+* **`GitHub-Actions-Role`:** Utiliza autenticação federada via **OIDC (OpenID Connect)** para que o pipeline do GitHub Actions publique imagens no ECR e dispare o *Instance Refresh* no Auto Scaling Group sem armazenar chaves estáticas (`AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`) no repositório.
 
 ### Segurança de Dados
-* **Em Trânsito:** Criptografia via TLS/HTTPS gerenciada no ALB.
-* **Em Repouso:** Criptografia AES-256 habilitada nos volumes do RDS e discos do EC2 via **AWS KMS**
+* **Em Trânsito:** Comunicação controlada na borda pelo AWS WAF e roteada pelo ALB (`ironfit-alb`), com conexões restritas entre camadas via Security Groups referenciados por ID.
+* **Em Repouso:** Criptografia habilitada nos volumes de armazenamento do Amazon RDS e volumes EBS das instâncias EC2.
 
 ---
 
 ## 5. Plano de Escalonamento (Auto Scaling)
-### Estratégia de Redimensionamento
-* **Fase Inicial / Validação (Scale Up):** Ajuste manual de recursos do EC2 (`t2.nano` para `t3.micro` / `t3.small`) caso haja gargalos de memória
-* **Fase de Produção (Scale Out):**
-  * **Configuração:** Limite de 1 a 3 instâncias EC2 rodando em paralelo via Auto Scaling Group.
-  * **Métrica de Disparo:** Adicionar 1 nova instância quando o consumo médio de CPU atingir **80%**.
-  * **Proteção Financeira:** Teto máximo fixado em 3 instâncias para evitar estouro do orçamento planejado.
-  
+
+### Estratégia de Redimensionamento (`ironfit-asg`)
+* **Padronização via Launch Template (`ironfit-lt`):** Define a AMI base configurada com Docker, o tipo de instância (`t2.micro` / `t3.micro`), o Security Group (`ec2-academia-sg`), a IAM Role (`EC2-App-Role`) e o script de *User Data* que realiza login no ECR e inicia os contêineres automaticamente no boot.
+* **Escalonamento Horizontal (*Scale Out*):**
+  * **Capacidade:** Mínimo de `1`, desejado de `1` e máximo de `3` instâncias EC2 gerenciadas pelo Auto Scaling Group.
+  * **Métrica de Disparo:** Política de rastreamento de destino (*Target Tracking*) adicionando novas instâncias quando o consumo médio de CPU ultrapassar **80%**.
+  * **Proteção Financeira:** Teto máximo fixado em 3 instâncias para evitar custos imprevistos.
+
+---
+
 ## 6. Estrutura de Banco de Dados (SQLAlchemy)
 
 ### Dicionário de Dados
@@ -221,18 +155,19 @@ Segurança de Borda (AWS WAF)
 | `id_instrutor` | Integer | Foreign Key (`instrutor.id`), NOT NULL | Instrutor responsável |
 | `slot` | Integer | NOT NULL | Número do slot do horário (1 a 6) |
 | `data_contratacao` | DateTime | Default `datetime.utcnow` | Data/hora em que a reserva foi criada |
-| *_table_args_* | UniqueConstraint | `_instrutor_slot_uc` (`id_instrutor`, `slot`) | Impede que um instrutor tenha o mesmo slot duplicado |
+| `__table_args__` | UniqueConstraint | `_instrutor_slot_uc` (`id_instrutor`, `slot`) | Impede que um instrutor tenha o mesmo slot duplicado |
 
 ### Mapeamento ORM (SQLAlchemy)
 
-  python
+```python
 from academia import db
 from flask_login import UserMixin
 from datetime import datetime
 
+
 class Pessoa(db.Model, UserMixin):
     __abstract__ = True
-    
+
     id = db.Column(db.Integer, primary_key=True)
     nome = db.Column(db.String, nullable=True)
     email = db.Column(db.String, nullable=True)
@@ -240,31 +175,35 @@ class Pessoa(db.Model, UserMixin):
     telefone = db.Column(db.String, nullable=True)
     is_admin = db.Column(db.Boolean, default=False, nullable=False)
 
+
 class Aluno(Pessoa):
     __tablename__ = 'aluno'
-    
+
     id_plano = db.Column(db.Integer, db.ForeignKey('plano.id'), nullable=True)
     id_instrutor = db.Column(db.Integer, db.ForeignKey('instrutor.id'), nullable=True)
-    
+
     agendamento = db.relationship('Agenda', backref='aluno', uselist=False, lazy=True)
+
 
 class Instrutor(Pessoa):
     __tablename__ = 'instrutor'
-    
+
     agendamentos = db.relationship('Agenda', backref='instrutor', lazy=True)
+
 
 class Plano(db.Model):
     __tablename__ = 'plano'
-    
+
     id = db.Column(db.Integer, primary_key=True)
     nome = db.Column(db.String, nullable=True)
     preco = db.Column(db.Integer, nullable=True)
     vantagens = db.Column(db.String, nullable=True)
     desvantagens = db.Column(db.String, nullable=True)
 
+
 class Agenda(db.Model):
     __tablename__ = 'agenda'
-    
+
     id = db.Column(db.Integer, primary_key=True)
     id_aluno = db.Column(db.Integer, db.ForeignKey('aluno.id'), unique=True, nullable=False)
     id_instrutor = db.Column(db.Integer, db.ForeignKey('instrutor.id'), nullable=False)
@@ -274,92 +213,87 @@ class Agenda(db.Model):
     __table_args__ = (
         db.UniqueConstraint('id_instrutor', 'slot', name='_instrutor_slot_uc'),
     )
-
-## 7. Design de Software (UML Descritivo)
-
-### Visão Geral da Arquitetura do Servidor (Amazon EC2)
-* **Ambiente de Hospedagem:** A aplicação executa dentro de uma instância **Amazon EC2 (`t3.micro` / `t2.micro`)**
-* **Isolamento via Docker:** A API em **Python / Flask** é empacotada em um contêiner **Docker**
-* **Camada Interna de Aplicação:**
-  * **WTForms:** Gerencia a segurança interna e a validação de formulários de entrada (proteção nativa e gratuita contra ataques CSRF)[cite: 2].
-  * **SQLAlchemy:** Atua como ORM para mapear objetos Python e executar *ORM Queries* de forma parametrizada[cite: 2].
-* **Conectividade:** A API dentro do contêiner realiza chamadas para o **Amazon RDS (MySQL)** configurado em Zona Única (*Single-AZ* com 20 GB SSD `gp2`)
+```
 
 ---
 
+## 7. Design de Software e Fluxo de Requisições
+
+### Visão Geral da Arquitetura da Aplicação
+* **Ambiente de Hospedagem:** Contêineres **Docker** orquestrados via **Docker Compose** em instâncias **Amazon EC2 (`t2.micro` / `t3.micro`)**.
+* **Camada de Aplicação:**
+  * **WTForms:** Validação de entrada e proteção nativa contra ataques CSRF.
+  * **Flask-Login & Flask-Bcrypt:** Controle de sessão autenticada e armazenamento seguro de senhas com hash.
+  * **SQLAlchemy:** Mapeamento objeto-relacional (ORM) e execução parametrizada de consultas no **Amazon RDS (MySQL)**.
 
 ### Diagramas de Sequência e Fluxo de Requisições
 
-#### Fluxo 1: Inspeção de Tráfego e Bloqueio na Borda (AWS WAF)
-1. `User` envia uma requisição HTTP/HTTPS pela `Internet` em direção ao sistema.
-2. A requisição atinge a borda no **Amazon WAF**
-3. **Avaliação das Regras do WAF:**
-   * **Se for tráfego malicioso (SQLi / DDoS):** O WAF bloqueia o acesso imediatamente (`WAF Block SQLi / DDoS`).
-   * **Se for tráfego limpo (`Clean Traffic`):** A requisição é liberada para prosseguir na rede[cite: 2].
+#### Fluxo 1: Resolução DNS e Inspeção na Borda (Route 53 + AWS WAF)
+1. `User` resolve o domínio no **Amazon Route 53** (registro `A` Alias) e envia uma requisição HTTP em direção ao `ironfit-alb`.
+2. A requisição é inspecionada antes do encaminhamento pelo **AWS WAF (`ironfit-waf`)**.
+3. **Avaliação das Regras Gerenciadas:**
+   * **Tráfego malicioso (SQLi / XSS / Bad Inputs):** O WAF bloqueia a requisição na borda retornando `403 Forbidden`.
+   * **Tráfego legítimo:** A requisição é encaminhada ao Application Load Balancer.
 
 #### Fluxo 2: Processamento e Roteamento de Requisição Válida
-1. O tráfego limpo liberado pelo WAF é entregue ao **Application Load Balancer (ALB)**.
-2. O **ALB** roteia a conexão para a instância **Amazon EC2**[cite: 2].
-3. Dentro do **EC2**, o contêiner **Docker** recebe o tráfego e repassa para a **Python / Flask API**.
-4. O **WTForms** valida os campos da requisição e garante a proteção CSRF[cite: 2].
-5. O **SQLAlchemy ORM** monta e executa as consultas SQL[cite: 2].
-6. A chamada é finalizada com a leitura/escrita no banco de dados **Amazon RDS for MySQL** em sub-rede privada.
+1. O **Application Load Balancer (`ironfit-alb`)** encaminha a requisição para uma instância saudável (`Healthy`) no Target Group (`ironfit-tg`).
+2. Na instância **Amazon EC2**, os contêineres Docker atendem o frontend Angular e a API **Python / Flask**.
+3. O **WTForms** valida os dados recebidos e o **SQLAlchemy ORM** executa a leitura/escrita no **Amazon RDS for MySQL**.
 
 ---
-## 8. Detalhamento de Custos (AWS Pricing Calculator)
 
-A tabela abaixo reproduz **exatamente** a estimativa detalhada exportada da **Calculadora de Preços da AWS** para a região `US East (N. Virginia)`:
+## 8. Estimativa de Custos (AWS Pricing Calculator)
 
-| Serviço AWS | Grupo / Região | Descrição da Configuração no Calculator | Custo Inicial | Custo Mensal (USD) |
+A tabela abaixo apresenta a estimativa de referência da infraestrutura na **Calculadora de Preços da AWS** (região `US East (Ohio) — us-east-2`):
+
+| Serviço AWS | Região | Descrição da Configuração | Custo Inicial | Custo Mensal (USD) |
 | :--- | :--- | :--- | :--- | :--- |
-| **Amazon RDS for MySQL** | US East (N. Virginia) | `db.t2.micro`, 20 GB SSD (`gp2`), 1 Nó, Single-AZ, Modelo OnDemand (100% Utilized / 730h) | $0,00 USD | **$54,86 USD** |
-| **Elastic Load Balancing (ALB)** | US East (N. Virginia) | 1 Application Load Balancer | $0,00 USD| **$16,66 USD** |
-| **AWS Web Application Firewall (WAF)** | US East (N. Virginia) | 1 Web ACL, 2 regras personalizadas por ACL (sem grupos gerenciados extras) | $0,00 USD| **$7,60 USD** |
-| **Amazon EC2** | US East (N. Virginia) | Linux, Instância `t2.nano` (Consistent, 1 instância), Compute Savings Plans 3yr No Upfront, DT Entrada/Saída: 0 TB | $0,00 USD| **$1,53 USD** |
-| **TOTAL GERAL** | **US East (N. Virginia)** | **Resumo da Estimativa (Modelo Sob Demanda / Pay-as-you-go)** | **$0,00 USD** | **$80,65 USD / mês** |
+| **Amazon RDS for MySQL** | US East (Ohio) | `db.t2.micro`, 20 GB SSD (`gp2`), 1 Nó, Single-AZ, On-Demand (730h/mês) | $0,00 USD | **$54,86 USD** |
+| **Elastic Load Balancing (ALB)** | US East (Ohio) | 1 Application Load Balancer | $0,00 USD | **$16,66 USD** |
+| **AWS Web Application Firewall (WAF)** | US East (Ohio) | 1 Web ACL (`ironfit-waf`) com 3 AWS Managed Rule Groups gratuitos | $0,00 USD | **$8,00 USD** |
+| **Amazon EC2 (Auto Scaling)** | US East (Ohio) | Linux, Instância `t2.micro` / `t3.micro` (1 instância base), On-Demand | $0,00 USD | **$8,47 USD** |
+| **Amazon Route 53** | Global | 1 Public Hosted Zone (`ironfit.com.br`) + consultas Alias gratuitas | $0,00 USD | **$0,50 USD** |
+| **TOTAL ESTIMADO** | **US East (Ohio)** | **Estimativa Mensal Completa (Fora do Free Tier)** | **$0,00 USD** | **$88,49 USD / mês** |
 
-### Resumo Financeiro da Infraestrutura
-* **Custo Inicial Total (Upfront):** $0,00 USD
-* **Custo Mensal Estimado:** $80,65 USD
-* **Custo Anual Estimado (12 Meses):** $967,80 USD
-``
-## 9. DevOps, CI/CD e Infraestrutura como Código
-
-### 1. Infraestrutura como Código (Terraform)
-* **Provisionamento Declarativo:** Todo o ambiente AWS (VPC, Subnets Públicas e Privadas, Security Groups, EC2, RDS, ALB e WAF) é descrito declarativamente em arquivos de configuração do **Terraform** (`.tf`)[cite: 2, 4].
-* **Gestão de Estado (*State Management*):** O arquivo de estado (`terraform.tfstate`) é armazenado de forma segura e remota em um *bucket* **Amazon S3** com *State Locking* habilitado via **Amazon DynamoDB**, garantindo concorrência e rastreabilidade nas alterações de infraestrutura.
+> **Nota sobre Free Tier:** Em contas elegíveis ao **AWS Free Tier**, os custos de **Amazon EC2** (`t2.micro` / `t3.micro` até 750h/mês) e **Amazon RDS** (`db.t2.micro` / `db.t3.micro` até 750h/mês e 20 GB SSD) são cobertos pela franquia gratuita durante os 12 primeiros meses, restando apenas os recursos cobrados sob demanda (ALB, WAF e Hosted Zone do Route 53).
 
 ---
 
-### 2. Contêinerização (Docker & Multi-Stage Build)
-* **Padronização do Ambiente:** A aplicação **Python / Flask** é empacotada em contêineres Docker, eliminando divergências entre o ambiente de desenvolvimento local e o servidor de produção[cite: 2, 4].
-* **Build Multi-Stage (`Dockerfile`):**
-  * **Estágio 1 (*Builder*):** Instala as dependências, compila pacotes e prepara o ambiente Python.
-  * **Estágio 2 (*Runner*):** Utiliza uma imagem base leve (`python:3.11-slim`), copiando apenas as dependências compiladas e o código-fonte final. Isso reduz drasticamente o tamanho da imagem e diminui a superfície de ataque.
+## 9. DevOps, CI/CD e Execução
+
+### 1. Contêinerização (Docker & Docker Compose)
+* **Padronização de Ambiente:** Tanto o backend **Python / Flask** quanto o frontend **Angular** são empacotados em imagens Docker, garantindo comportamento idêntico entre desenvolvimento local e produção.
+* **Orquestração:** O `docker-compose.yml` coordena a inicialização dos serviços e a injeção das variáveis de conexão com o banco de dados MySQL.
+
+### 2. Registro e Versionamento de Imagens (AWS ECR)
+* **Amazon Elastic Container Registry (ECR):** Repositório privado que armazena as imagens Docker do backend (`sga-backend`) e do frontend (`sga-frontend`).
+* **Estratégia de Tagging:** As imagens publicadas pelo pipeline recebem a tag **`latest`** para consumo imediato pelas instâncias do Auto Scaling Group.
+
+### 3. Pipeline de Integração e Entrega Contínua (GitHub Actions)
+O fluxo em `.github/workflows/deploy.yml` é acionado automaticamente a cada `push` na branch `main`:
+
+1. **Autenticação Segura via OIDC:** Obtém credenciais temporárias na AWS assumindo a role `GitHub-Actions-Role`, eliminando chaves estáticas no GitHub.
+2. **Build & Push para o ECR:** Constrói as imagens Docker atualizadas do backend e do frontend e realiza o `push` para o Amazon ECR.
+3. **Atualização Automatizada (`Instance Refresh`):** Dispara o comando `aws autoscaling start-instance-refresh` no `ironfit-asg`, substituindo gradualmente as instâncias antigas por novas instâncias já inicializadas com as imagens mais recentes do ECR sem indisponibilidade.
+
+### 4. Gestão Segura de Secrets
+* Credenciais sensíveis (`SECRET_KEY`, string de conexão do MySQL RDS e parâmetros de ambiente) são gerenciadas fora do controle de versão via variáveis de ambiente e **GitHub Secrets**, nunca sendo expostas no código-fonte.
+
+### 5. Como Executar Localmente
+1. Clone o repositório e acesse o diretório do projeto:
+   ```bash
+   git clone https://github.com/Eokeverson/bodybuildingGYM.git
+   cd bodybuildingGYM
+   ```
+2. Configure o arquivo `.env` na raiz com as variáveis da aplicação e do banco de dados (`SECRET_KEY`, `DATABASE_URL`).
+3. Suba os contêineres com Docker Compose:
+   ```bash
+   docker compose up --build -d
+   ```
+4. Acesse a aplicação no navegador em `http://localhost`.
 
 ---
 
-### 3. Registro e Versionamento de Imagens (AWS ECR)
-* **Amazon Elastic Container Registry (ECR):** Atua como o repositório privado para hospedagem e versionamento das imagens Docker da aplicação[cite: 4].
-* **Estratégia de Tagging:**
-  * Cada imagem gerada no pipeline recebe a tag da **Hash do Commit (`SHA`)** para rastreabilidade auditável.
-  * A versão estável atual recebe a tag **`latest`** para consumo automático durante a implantação.
-* **Escaneamento de Vulnerabilidades:** Escaneamento automático ativado no *push* (*Scan on push*) para detectar vulnerabilidades conhecidas (CVEs) nas bibliotecas da imagem.
+## 10. Diagrama de Arquitetura
 
----
-
-### 4. Pipeline de Integração e Entrega Contínua (GitHub Actions)
-O fluxo de CI/CD é acionado automaticamente a cada *push* ou *pull request* na ramificação principal (`main`):
-
-1. **Linting & Testes:** Execução da suíte de testes unitários com `pytest` e checagem de padrões de código[cite: 4].
-2. **Autenticação Segura:** Autenticação na AWS utilizando **OpenID Connect (OIDC)**, eliminando a necessidade de credenciais estáticas (`AWS_ACCESS_KEY_ID`)[cite: 4].
-3. **Build & Push:** Construção da imagem Docker e envio para o **Amazon ECR**[cite: 4].
-4. **Deploy Automático:** Atualização do serviço na instância **Amazon EC2** executando o contêiner com a nova versão sem indisponibilidade (*Zero Downtime Deployment*)[cite: 2, 4].
-
----
-
-### 5. Gestão Segura de Secrets
-* **GitHub Secrets:** Dados sensíveis (como credenciais do MySQL, chaves JWT, tokens de API e variáveis de ambiente do Flask) são armazenados e criptografados no repositório[cite: 4].
-* **Injeção em Tempo de Execução:** Durante o pipeline de CI/CD e a inicialização do contêiner Docker na EC2, os *secrets* são injetados diretamente como variáveis de ambiente na memória, sem nunca serem gravados no código-fonte ou salvos no histórico do Git[cite: 4].
-
-Diagrama: https://docs.google.com/document/d/1ieg-9zm0ciKSQS6XEW6-9CeDwSGB5g31_KxOqqNfR3w/edit?usp=sharing
+* **Documento do Diagrama:** [Visualizar Diagrama da Arquitetura AWS](https://docs.google.com/document/d/1ieg-9zm0ciKSQS6XEW6-9CeDwSGB5g31_KxOqqNfR3w/view?usp=sharing)
